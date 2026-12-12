@@ -49,5 +49,5 @@ INSERT INTO port_distances (port_a_id, port_b_id, distance_nm) VALUES
 
 INSERT INTO seasons (season_name, season_year, start_date, end_date, status)
 VALUES
-  ('2026 Championship Season', 2026, '2026-11-30', '2026-12-14', 'ACTIVE'),
-  ('2027 Championship Season', 2027, '2027-03-01', '2027-03-11', 'UPCOMING');
+  ('2026 Championship Season', 2026, '2026-12-15', '2026-12-27', 'ACTIVE'),
+  ('2027 Championship Season', 2027, '2027-03-01', '2027-03-13', 'UPCOMING');

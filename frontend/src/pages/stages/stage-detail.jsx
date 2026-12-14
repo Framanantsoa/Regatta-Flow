@@ -50,8 +50,8 @@ export function StageDetail() {
           <div className="notification is-warning is-light">
             Stage not found.
           </div>
-        ) : (
-          <div className="box has-background-white">
+        ) : (<>
+          <div className="box has-background-white mb-5">
             <DetailHeader
               badge={stage.stage_type}
               title={stage.stage_name}
@@ -126,7 +126,30 @@ export function StageDetail() {
               </div>
             </div>
           </div>
-        )}
+
+          <div className="box has-background-white">
+            <DetailHeader
+              badge={stage.stage_type}
+              title={`Ranking in this stage`}
+              subtitle={`${stage.stage_name} • ${
+                stage.season_name || `Season #${stage.season_id}`
+              }`}
+              actions={
+                <div className="buttons">
+                  <Link
+                    to={`/stages/${stage.stage_id}/edit`}
+                    className="button is-info is-light"
+                  >
+                    <span className="icon is-small">
+                      <PencilSquareIcon />
+                    </span>
+                    <span>Edit</span>
+                  </Link>
+                </div>
+              }
+            />
+          </div>
+        </>)}
 
         <ConfirmModal
           isOpen={isDeleteModalOpen}

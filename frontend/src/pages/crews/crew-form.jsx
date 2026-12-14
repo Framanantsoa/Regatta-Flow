@@ -509,7 +509,7 @@ export function CrewForm() {
                     <span className="tag is-rounded is-white has-text-link has-text-weight-bold mr-2">
                       1
                     </span>
-                    <span>Skipper, Club & Ship</span>
+                    <span>Club & Ship</span>
                   </button>
                 </div>
                 <div className="column is-6">
@@ -523,7 +523,7 @@ export function CrewForm() {
                     <span className="tag is-rounded is-white has-text-link has-text-weight-bold mr-2">
                       2
                     </span>
-                    <span>Members & Sponsors</span>
+                    <span>Sponsoring</span>
                   </button>
                 </div>
               </div>

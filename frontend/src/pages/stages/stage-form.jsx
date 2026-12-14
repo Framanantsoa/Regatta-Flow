@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { ArrowLeftIcon, CheckIcon } from '@heroicons/react/24/outline';
+import { CheckIcon } from '@heroicons/react/24/outline';
 import { BackButton, Button } from '../../components/ui/button';
-import { SelectInput, TextInput } from '../../components/form/form-fields';
 import { useStages } from '../../hooks/use-stages';
 import { useSeasons } from '../../hooks/use-seasons';
 import { usePorts } from '../../hooks/use-ports';
@@ -12,6 +11,8 @@ import {
   toDatetimeLocalValue,
 } from '../../utils/stageDate';
 import { ErrorMessage } from '../../components/ui/error';
+import FormSelect from '../../components/form/form-select';
+import FormInput from '../../components/form/form-input';
 
 const INITIAL_FORM = {
   stage_name: '',
@@ -138,99 +139,117 @@ export function StageForm() {
             )}
 
             <form onSubmit={handleSubmit} className="box has-background-white">
-          <TextInput
-            id="stage_name"
-            name="stage_name"
-            label="Stage Name"
-            placeholder="Opening Heat #1"
-            value={form.stage_name}
-            onChange={handleChange}
-            error={fieldErrors.stage_name}
-          />
+              <div className="columns is-multiline">
+                <div className="column is-two-thirds-tablet">
+                  <FormInput
+                    id="stage_name"
+                    name="stage_name"
+                    label="Stage Name"
+                    placeholder="Opening Heat"
+                    value={form.stage_name}
+                    onChange={handleChange}
+                    error={fieldErrors.stage_name}
+                    disabled={submitting}
+                    required
+                  />
+                </div>
 
-          <div className="columns">
-            <div className="column is-half">
-              <SelectInput
-                id="season_id"
-                name="season_id"
-                label="Season"
-                placeholder="Select a season"
-                value={form.season_id}
-                onChange={handleChange}
-                options={seasonOptions}
-                error={fieldErrors.season_id}
-              />
-            </div>
+                <div className="column is-one-third-tablet">
+                  <FormInput
+                    id="scheduled_at"
+                    name="scheduled_at"
+                    label="Scheduled Date & Time"
+                    type="datetime-local"
+                    value={form.scheduled_at}
+                    onChange={handleChange}
+                    error={fieldErrors.scheduled_at}
+                    disabled={submitting}
+                    required
+                  />
+                </div>
+              </div>
 
-            <div className="column is-half">
-              <SelectInput
-                id="stage_type"
-                name="stage_type"
-                label="Stage Type"
-                value={form.stage_type}
-                onChange={handleChange}
-                options={STAGE_TYPE_OPTIONS}
-                error={fieldErrors.stage_type}
-              />
-            </div>
-          </div>
+              <div className="columns">
+                <div className="column is-half">
+                  <FormSelect
+                    id="season_id"
+                    name="season_id"
+                    label="Season"
+                    placeholder="Select a season"
+                    value={String(form.season_id ?? '')}
+                    onChange={handleChange}
+                    options={seasonOptions}
+                    error={fieldErrors.season_id}
+                    disabled={submitting}
+                    required
+                  />
+                </div>
 
-           <TextInput
-                id="scheduled_at"
-                name="scheduled_at"
-                label="Scheduled Date & Time"
-                type="datetime-local"
-                value={form.scheduled_at}
-                onChange={handleChange}
-                error={fieldErrors.scheduled_at}
-                />
+                <div className="column is-half">
+                  <FormSelect
+                    id="stage_type"
+                    name="stage_type"
+                    label="Stage Type"
+                    value={form.stage_type}
+                    onChange={handleChange}
+                    options={STAGE_TYPE_OPTIONS}
+                    disabled={submitting}
+                    error={fieldErrors.stage_type}
+                    required
+                  />
+                </div>
+              </div>
 
-          <div className="columns">
-            <div className="column is-half">
-              <SelectInput
-                id="starting_port"
-                name="starting_port"
-                label="Starting Port"
-                placeholder="Select starting port"
-                value={form.starting_port}
-                onChange={handleChange}
-                options={portOptions}
-                error={fieldErrors.starting_port}
-              />
-            </div>
+              <div className="columns">
+                <div className="column is-half">
+                  <FormSelect
+                    id="starting_port"
+                    name="starting_port"
+                    label="Starting Port"
+                    placeholder="Select starting port"
+                    value={form.starting_port}
+                    onChange={handleChange}
+                    options={portOptions}
+                    error={fieldErrors.starting_port}
+                    disabled={submitting}
+                    required
+                  />
+                </div>
 
-            <div className="column is-half">
-              <SelectInput
-                id="finishing_port"
-                name="finishing_port"
-                label="Finishing Port"
-                placeholder="Select finishing port"
-                value={form.finishing_port}
-                onChange={handleChange}
-                options={portOptions}
-                error={fieldErrors.finishing_port}
-              />
-            </div>
-          </div>
+                <div className="column is-half">
+                  <FormSelect
+                    id="finishing_port"
+                    name="finishing_port"
+                    label="Finishing Port"
+                    placeholder="Select finishing port"
+                    value={form.finishing_port}
+                    onChange={handleChange}
+                    options={portOptions}
+                    error={fieldErrors.finishing_port}
+                    disabled={submitting}
+                    required
+                  />
+                </div>
+              </div>
 
-          <div className="field is-grouped is-justify-content-flex-end mt-5">
-            <div className="control">
-              <Link to="/stages" className="button is-light">
-                Cancel
-              </Link>
-            </div>
-            <div className="control">
-              <Button
-                type="submit"
-                variant="primary"
-                icon={CheckIcon}
-                loading={submitting}
-              >
-                {isEdit ? 'Save Changes' : 'Create Stage'}
-              </Button>
-            </div>
-          </div>
-        </form>
+              <div className="field is-grouped is-justify-content-flex-end mt-5">
+                <div className="control">
+                  <Link to="/stages" className="button is-light">
+                    Cancel
+                  </Link>
+                </div>
+                <div className="control">
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    icon={CheckIcon}
+                    loading={submitting}
+                  >
+                    {isEdit ? 'Save Changes' : 'Create Stage'}
+                  </Button>
+                </div>
+              </div>
+            </form>
           </div>
         </div>
       </div>

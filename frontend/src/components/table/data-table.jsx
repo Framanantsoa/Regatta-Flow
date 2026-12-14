@@ -4,6 +4,7 @@
  * @property {string} label - Column header text
  * @property {string} [align='left'] - 'left' | 'center' | 'right'
  * @property {string} [width] - Optional CSS width (e.g., '8rem')
+ * @property {string} [cellFontSize] - Optional CSS font-size override for this column's cells
  * @property {(row: any, index: number) => import('react').ReactNode} render - Cell renderer
  */
 
@@ -22,6 +23,7 @@
  * @param {string} [props.rowBgClass='has-background-info-light']
  * @param {string} [props.borderColor='#06b6d4'] - CSS border color for cells/outer border
  * @param {boolean} [props.bordered=false] - Whether to draw full cell & outer borders (`is-bordered`)
+ * @param {string} [props.cellFontSize='clamp(0.75rem, 2.2vw, 0.925rem)'] - Responsive font-size for row cells
  */
 export function DataTable({
   columns,
@@ -34,6 +36,7 @@ export function DataTable({
   rowBgClass = 'has-background-info-light',
   borderColor = '#06b6d4',
   bordered = false,
+  cellFontSize = 'clamp(0.75rem, 2.2vw, 0.925rem)',
 }) {
   const getAlignClass = (align) => {
     if (align === 'right') return 'has-text-right';
@@ -76,7 +79,10 @@ export function DataTable({
               <td
                 colSpan={columns.length}
                 className={`has-text-centered py-5 ${rowBgClass} has-text-dark`}
-                style={cellBorderStyle}
+                style={{
+                  ...cellBorderStyle,
+                  fontSize: cellFontSize,
+                }}
               >
                 Loading records...
               </td>
@@ -86,7 +92,10 @@ export function DataTable({
               <td
                 colSpan={columns.length}
                 className={`has-text-centered py-5 ${rowBgClass} has-text-dark`}
-                style={cellBorderStyle}
+                style={{
+                  ...cellBorderStyle,
+                  fontSize: cellFontSize,
+                }}
               >
                 {emptyMessage}
               </td>
@@ -98,7 +107,10 @@ export function DataTable({
                   <td
                     key={col.key}
                     className={`${getAlignClass(col.align)} is-vcentered ${rowBgClass} has-text-dark`}
-                    style={cellBorderStyle}
+                    style={{
+                      ...cellBorderStyle,
+                      fontSize: col.cellFontSize ?? cellFontSize,
+                    }}
                   >
                     {col.render(row, rowIndex)}
                   </td>

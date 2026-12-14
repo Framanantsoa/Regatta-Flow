@@ -7,6 +7,7 @@ import { ErrorMessage } from '../../components/ui/error';
 import DataTable from '../../components/table/data-table';
 import { useCrews } from '../../hooks/use-crews';
 import { formatShortMonthEnGB } from '../../utils/stageDate';
+import { DetailHeader } from '../../components/ui/detail-header';
 
 const GENDER_BADGE = {
   MALE: 'is-info is-light',
@@ -144,26 +145,11 @@ export function CrewDetail() {
           </div>
         ) : (
           <div className="box has-background-white">
-            <div
-              className="level mb-4 pb-3"
-              style={{ borderBottom: '1px solid #edf2f7' }}
-            >
-              <div className="level-left">
-                <div>
-                  <span className="tag is-info is-light has-text-weight-semibold mb-2">
-                    {crew.season || `Season #${crew.season_id}`}
-                  </span>
-                  <h1 className="title is-3 has-text-info mb-1">
-                    {crew.club}
-                  </h1>
-                  <p className="has-text-grey is-size-7">
-                    Club #{crew.club_id} • Ship: {crew.ship || '—'}
-                    {crew.ship_id ? ` (#${crew.ship_id})` : ''}
-                  </p>
-                </div>
-              </div>
-
-              <div className="level-right">
+            <DetailHeader
+              badge={crew.season || `Season #${crew.season_id}`}
+              title={crew.club}
+              subtitle={`Club #${crew.club_id} • ${crew.ship || '—'}`}
+              actions={
                 <div className="buttons">
                   <Link
                     to={`/crews/${crew.club_id}/edit${editQuery}`}
@@ -175,8 +161,8 @@ export function CrewDetail() {
                     <span>Edit</span>
                   </Link>
                 </div>
-              </div>
-            </div>
+              }
+            />
 
             {/* Skipper Information */}
             <div className="mb-5">

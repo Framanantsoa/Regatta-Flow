@@ -11,6 +11,7 @@ import { formatShortDatetimeEnGB } from '../../utils/stageDate';
 import { BackButton, Button } from '../../components/ui/button';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ErrorMessage } from '../../components/ui/error';
+import { DetailHeader } from '../../components/ui/detail-header';
 
 export function StageDetail() {
   const { id } = useParams();
@@ -51,25 +52,13 @@ export function StageDetail() {
           </div>
         ) : (
           <div className="box has-background-white">
-            <div
-              className="level mb-4 pb-3"
-              style={{ borderBottom: '1px solid #edf2f7' }}
-            >
-              <div className="level-left">
-                <div>
-                  <span className="tag is-info is-light has-text-weight-semibold mb-2">
-                    {stage.stage_type}
-                  </span>
-                  <h1 className="title is-3 has-text-info mb-1">
-                    {stage.stage_name}
-                  </h1>
-                  <p className="has-text-grey is-size-7">
-                    Stage #{stage.stage_id} • {stage.season_name || `Season #${stage.season_id}`}
-                  </p>
-                </div>
-              </div>
-
-              <div className="level-right">
+            <DetailHeader
+              badge={stage.stage_type}
+              title={stage.stage_name}
+              subtitle={`Stage #${stage.stage_id} • ${
+                stage.season_name || `Season #${stage.season_id}`
+              }`}
+              actions={
                 <div className="buttons">
                   <Link
                     to={`/stages/${stage.stage_id}/edit`}
@@ -90,8 +79,8 @@ export function StageDetail() {
                     Delete
                   </Button>
                 </div>
-              </div>
-            </div>
+              }
+            />
 
             <div className="mb-5">
               <h2 className="title is-5 is-italic has-text-grey mb-3">Basic Information</h2>

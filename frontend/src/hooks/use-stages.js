@@ -75,7 +75,7 @@ export function useStages(initialFilters = null) {
     try {
       const response = await api.get(`/api/stages/${id}`);
       const item = response.data?.data ?? response.data ?? null;
-      setStage(item);
+      setStage(item.detail);
       return item;
     } catch (err) {
       const message = extractErrorMessage(err, 'Failed to load stage details');

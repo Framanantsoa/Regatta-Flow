@@ -213,48 +213,9 @@ export function StageList() {
                 </select>
               </div>
             </div>
-
-            <div className="column is-2">
-              <label className="label is-small has-text-link-dark">Start Port</label>
-              <div className="select is-small is-fullwidth">
-                <select
-                  value={startingPort}
-                  onChange={(e) => {
-                    setStartingPort(e.target.value);
-                    setPage(1);
-                  }}
-                >
-                  <option value="">Any Start</option>
-                  {ports.map((p) => (
-                    <option key={p.port_id} value={p.port_id}>
-                      {p.port_name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="column is-3">
-              <label className="label is-small has-text-link-dark">Finish Port</label>
+            
+            <div className="column is-6">
               <div className="field is-grouped">
-                <div className="control is-expanded">
-                  <div className="select is-small is-fullwidth">
-                    <select
-                      value={finishingPort}
-                      onChange={(e) => {
-                        setFinishingPort(e.target.value);
-                        setPage(1);
-                      }}
-                    >
-                      <option value="">Any Finish</option>
-                      {ports.map((p) => (
-                        <option key={p.port_id} value={p.port_id}>
-                          {p.port_name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
                 <div className="control">
                   <Button
                     type="button"

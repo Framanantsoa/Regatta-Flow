@@ -6,6 +6,7 @@ import {
   createStandingSchema,
   updateStandingSchema,
   stageIdParamSchema,
+  eligibleShipsQuerySchema,
 } from '../validators/standingSchema.js';
 
 export class StandingController extends ApiController 
@@ -17,6 +18,19 @@ export class StandingController extends ApiController
       const data = await standingService.findAll(stage_id ?? null);
 
       return this.ok(res, data, 'Standings retrieved successfully');
+   }
+
+
+   async eligible(req, res) {
+      const { stage_id } = await this.parse(
+         eligibleShipsQuerySchema,
+         req.query,
+         { stripUnknown: true }
+      );
+
+      const data = await standingService.getEligibleShipsByStage(stage_id);
+
+      return this.ok(res, data, 'Eligible ships retrieved successfully');
    }
 
 

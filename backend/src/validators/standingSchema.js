@@ -77,3 +77,12 @@ export const stageIdParamSchema = yup.object({
     .positive('Stage ID must be positive')
     .required('Stage ID is required'),
 });
+
+export const eligibleShipsQuerySchema = yup.object({
+  stage_id: yup
+    .number()
+    .transform((value, originalValue) => (originalValue === '' ? undefined : value))
+    .integer()
+    .positive()
+    .required('Stage ID is required')
+});

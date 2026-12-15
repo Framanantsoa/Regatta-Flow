@@ -8,6 +8,8 @@ import DataTable from '../../components/table/data-table';
 import { useCrews } from '../../hooks/use-crews';
 import { formatShortMonthEnGB } from '../../utils/stageDate';
 import { DetailHeader } from '../../components/ui/detail-header';
+import { DetailSubtitle } from '../../components/ui/detail-subtitle';
+import { DetailSectionSeparator } from '../../components/ui/detail-separator';
 
 const GENDER_BADGE = {
   MALE: 'is-info is-light',
@@ -166,7 +168,8 @@ export function CrewDetail() {
 
             {/* Skipper Information */}
             <div className="mb-5">
-              <h2 className="title is-5 is-italic has-text-grey mb-3">Skipper Information</h2>
+              <DetailSubtitle label='Skipper Information' />
+
               <div className="columns is-multiline">
                 <DetailField label="Skipper Name" value={crew.skipper || '—'} />
                 <DetailField
@@ -185,11 +188,12 @@ export function CrewDetail() {
               </div>
             </div>
 
-            <hr className="my-4" style={{ backgroundColor: '#edf2f7' }} />
+            <DetailSectionSeparator />
 
             {/* Ship Information */}
             <div className="mb-5">
-              <h2 className="title is-5 is-italic has-text-grey mb-3">Ship Information</h2>
+              <DetailSubtitle label='Ship Information' />
+
               <div className="columns is-multiline">
                 <DetailField label="Ship Name" value={crew.ship || '—'} />
                 <DetailField label="Category" value={crew.shipCategory || '—'} />
@@ -200,13 +204,12 @@ export function CrewDetail() {
               </div>
             </div>
 
-            <hr className="my-4" style={{ backgroundColor: '#edf2f7' }} />
+            <DetailSectionSeparator />
 
             {/* Club Members */}
             <div className="mb-5">
-              <h2 className="title is-5 is-italic has-text-grey mb-3">
-                Crew Members ({crew.members?.length ?? 0})
-              </h2>
+              <DetailSubtitle label={`Crew Members (${crew.members?.length ?? 0})`} />
+              
               <div className="box has-background-info has-text-dark p-2">
                 <DataTable
                   columns={memberColumns}
@@ -218,13 +221,12 @@ export function CrewDetail() {
               </div>
             </div>
 
-            <hr className="my-4" style={{ backgroundColor: '#edf2f7' }} />
+            <DetailSectionSeparator />
 
             {/* Sponsors */}
             <div>
-              <h2 className="title is-5 is-italic has-text-grey mb-3">
-                Season Sponsors ({crew.sponsors?.length ?? 0})
-              </h2>
+              <DetailSubtitle label={`Season Sponsors (${crew.sponsors?.length ?? 0})`} />
+
               <div className="box has-background-info has-text-dark p-2">
                 <DataTable
                   columns={sponsorColumns}

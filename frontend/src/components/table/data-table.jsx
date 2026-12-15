@@ -1,34 +1,23 @@
 /**
- * @typedef {object} TableColumn
- * @property {string} key - Unique column key
- * @property {string} label - Column header text
- * @property {string} [align='left'] - 'left' | 'center' | 'right'
- * @property {string} [width] - Optional CSS width (e.g., '8rem')
- * @property {string} [cellFontSize] - Optional CSS font-size override for this column's cells
- * @property {(row: any, index: number) => import('react').ReactNode} render - Cell renderer
- */
-
-/**
- * Reusable Bulma responsive data table with a single uniform row background,
- * dark text, and customizable border color.
- *
  * @param {object} props
  * @param {TableColumn[]} props.columns
  * @param {Array<any>} props.rows
  * @param {(row: any, index: number) => string | number} props.getRowKey
+ * @param {(row: any, index: number) => string | undefined} [props.getRowClassName]
  * @param {boolean} [props.loading=false]
  * @param {string} [props.emptyMessage='No records found.']
  * @param {string} [props.tableClass='is-fullwidth is-hoverable has-background-light has-text-dark']
  * @param {string} [props.thRowBgClass='is-info']
  * @param {string} [props.rowBgClass='has-background-info-light']
- * @param {string} [props.borderColor='#06b6d4'] - CSS border color for cells/outer border
- * @param {boolean} [props.bordered=false] - Whether to draw full cell & outer borders (`is-bordered`)
- * @param {string} [props.cellFontSize='clamp(0.75rem, 2.2vw, 0.925rem)'] - Responsive font-size for row cells
+ * @param {string} [props.borderColor='#06b6d4']
+ * @param {boolean} [props.bordered=false]
+ * @param {string} [props.cellFontSize='clamp(0.75rem, 2.2vw, 0.925rem)']
  */
 export function DataTable({
   columns,
   rows,
   getRowKey,
+  getRowClassName,
   loading = false,
   emptyMessage = 'No records found.',
   tableClass = 'is-fullwidth is-hoverable has-background-light has-text-dark',
@@ -73,7 +62,7 @@ export function DataTable({
           </tr>
         </thead>
 
-        <tbody className={`${rowBgClass} has-text-dark`}>
+        <tbody className="has-text-dark">
           {loading ? (
             <tr className={rowBgClass}>
               <td
@@ -101,22 +90,27 @@ export function DataTable({
               </td>
             </tr>
           ) : (
-            rows.map((row, rowIndex) => (
-              <tr key={getRowKey(row, rowIndex)} className={rowBgClass}>
-                {columns.map((col) => (
-                  <td
-                    key={col.key}
-                    className={`${getAlignClass(col.align)} is-vcentered ${rowBgClass} has-text-dark`}
-                    style={{
-                      ...cellBorderStyle,
-                      fontSize: col.cellFontSize ?? cellFontSize,
-                    }}
-                  >
-                    {col.render(row, rowIndex)}
-                  </td>
-                ))}
-              </tr>
-            ))
+            rows.map((row, rowIndex) => {
+              const customBgClass = getRowClassName?.(row, rowIndex);
+              const activeRowClass = customBgClass || rowBgClass;
+
+              return (
+                <tr key={getRowKey(row, rowIndex)} className={activeRowClass}>
+                  {columns.map((col) => (
+                    <td
+                      key={col.key}
+                      className={`${getAlignClass(col.align)} is-vcentered ${activeRowClass} has-text-dark`}
+                      style={{
+                        ...cellBorderStyle,
+                        fontSize: col.cellFontSize ?? cellFontSize,
+                      }}
+                    >
+                      {col.render(row, rowIndex)}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })
           )}
         </tbody>
       </table>

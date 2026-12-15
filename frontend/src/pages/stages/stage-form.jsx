@@ -234,9 +234,7 @@ export function StageForm() {
 
               <div className="field is-grouped is-justify-content-flex-end mt-5">
                 <div className="control">
-                  <Link to="/stages" className="button is-light">
-                    Cancel
-                  </Link>
+                  <Link to="/stages" className="button is-light">Cancel</Link>
                 </div>
                 <div className="control">
                   <Button

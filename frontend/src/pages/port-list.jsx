@@ -12,61 +12,50 @@ export function PortList() {
   const { ports, loading, error } = usePorts();
   const [selectedPort, setSelectedPort] = useState(null);
 
-  const columns = useMemo(
-    () => [
-      {
-        key: 'port_id',
-        label: '#',
-        width: '4.5rem',
-        render: (port) => (
-          <span className="has-text-weight-semibold has-text-dark">{port.port_id}</span>
+  const columns = useMemo(() => [
+    {
+      key: 'port_id', label: '#', width: '4.5rem',
+      render: (port) => (
+        <span className="has-text-weight-semibold has-text-dark">{port.port_id}</span>
+      ),
+    },
+    {
+      key: 'preview', label: 'Preview', width: '6rem',
+      render: (port) =>
+        port.image_url ? (
+          <figure className="image is-48x48 m-0">
+            <img
+              src={port.image_url}
+              alt={port.port_name}
+              style={{ objectFit: 'cover', borderRadius: '6px' }}
+            />
+          </figure>
+        ) : (
+          <span className="tag is-light is-size-7">No image</span>
         ),
-      },
-      {
-        key: 'preview',
-        label: 'Preview',
-        width: '6rem',
-        render: (port) =>
-          port.image_url ? (
-            <figure className="image is-48x48 m-0">
-              <img
-                src={port.image_url}
-                alt={port.port_name}
-                style={{ objectFit: 'cover', borderRadius: '6px' }}
-              />
-            </figure>
-          ) : (
-            <span className="tag is-light is-size-7">No image</span>
-          ),
-      },
-      {
-        key: 'port_name',
-        label: 'Port / Pier Name',
-        render: (port) => (
-          <span className="has-text-weight-semibold has-text-link-dark">
-            {port.port_name}
-          </span>
-        ),
-      },
-      {
-        key: 'actions',
-        label: 'Details',
-        align: 'right',
-        width: '8.5rem',
-        render: (port) => (
-          <Button
-            variant="secondary"
-            size="is-small"
-            icon={EyeIcon}
-            onClick={() => setSelectedPort(port)}
-          >
-            View
-          </Button>
-        ),
-      },
-    ],
-    []
-  );
+    },
+    {
+      key: 'port_name', label: 'Port / Pier Name',
+      render: (port) => (
+        <span className="has-text-weight-semibold has-text-link-dark">
+          {port.port_name}
+        </span>
+      ),
+    },
+    {
+      key: 'actions', label: 'Details', align: 'right', width: '8.5rem',
+      render: (port) => (
+        <Button
+          variant="secondary"
+          size="is-small"
+          icon={EyeIcon}
+          onClick={() => setSelectedPort(port)}
+        >
+          View
+        </Button>
+      ),
+    },
+  ], []);
 
   const modalDetails = useMemo(() => {
     if (!selectedPort) return [];

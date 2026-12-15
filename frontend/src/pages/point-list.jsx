@@ -5,7 +5,6 @@ import {
   FunnelIcon,
   TrophyIcon,
 } from '@heroicons/react/24/outline';
-import { Button } from '../components/ui/button';
 import { WorkflowSteps } from '../components/ui/workflow-steps';
 import DataTable from '../components/table/data-table';
 import { usePoints } from '../hooks/use-points';
@@ -55,40 +54,32 @@ export function PointList() {
     return points;
   }, [points]);
 
-  const pointColumns = useMemo(
-    () => [
-      {
-        key: 'position',
-        label: 'Position',
-        width: '8rem',
-        render: (item) => (
-          <span className="has-text-weight-semibold has-text-dark">
-            #{item.point_id}
-          </span>
-        ),
-      },
-      {
-        key: 'point_value',
-        label: 'Points',
-        align: 'right',
-        width: '8rem',
-        render: (item) => (
-          <span className="tag is-info is-rounded has-background-info-dark has-text-info-light has-text-weight-bold">
-            {item.point_value} pts
-          </span>
-        ),
-      },
-    ],
-    []
-  );
+  const pointColumns = useMemo(() => [
+    {
+      key: 'position', label: 'Position', width: '8rem',
+      render: (item) => (
+        <span className="has-text-weight-semibold has-text-dark">
+          #{item.point_id}
+        </span>
+      ),
+    },
+    {
+      key: 'point_value', label: 'Points', align: 'right', width: '8rem',
+      render: (item) => (
+        <span className="tag is-info is-rounded has-background-info-dark has-text-info-light has-text-weight-bold">
+          {item.point_value} pts
+        </span>
+      ),
+    },
+  ], []);
 
   return (
     <section className="section py-5 px-0">
       <div className="container">
         <TabTitle 
-         badgeText='Format & Scoring'
-         title='Race Rules & Points' 
-         subtitle='Season progression format (16 clubs → heats → semifinal → final) and finishing points table.'
+          badgeText='Format & Scoring'
+          title='Race Rules & Points' 
+          subtitle='Season progression format (16 clubs → heats → semifinal → final) and finishing points table.'
         />
 
         <div className="mb-5">
@@ -102,6 +93,7 @@ export function PointList() {
           <div className="px-3 pt-2 pb-1">
             <h2 className="title is-5 has-text-link-dark mb-0">Points Scale</h2>
           </div>
+
           <DataTable
             columns={pointColumns}
             rows={sortedPoints}

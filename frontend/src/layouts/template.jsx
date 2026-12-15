@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 import {
   TrophyIcon,
@@ -11,7 +11,6 @@ import {
 import '../assets/css/template.css';
 import { MenuContainer } from '../components/ui/menu';
 import { CustomNavbar } from './header';
-
 
 const iconProps = {
   style: { width: '1.125rem', height: '1.125rem' },
@@ -39,17 +38,31 @@ const MENU_SECTIONS = [
 ];
 
 export function Template({ children }) {
-    const [sidebarOpen, setSidebarOpen] = useState(false);
-    const [lang, setLang] = useState('en');
-    const { pathname } = useLocation();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [lang, setLang] = useState('en');
+  const { pathname } = useLocation();
 
-    const isHomePage = pathname === '/';
+  const isHomePage = pathname === '/';
+  const closeSidebar = () => setSidebarOpen(false);
 
-    const closeSidebar = () => setSidebarOpen(false);
+  // Close mobile drawer when route changes
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [pathname]);
+
+  // Lock background scroll while mobile drawer is open
+  useEffect(() => {
+    if (!sidebarOpen) return;
+
+    document.body.classList.add('rf-scroll-locked');
+    return () => {
+      document.body.classList.remove('rf-scroll-locked');
+    };
+  }, [sidebarOpen]);
 
   return (
     <div className="rf-shell">
-      {/* Sticky Glassmorphic Header */}
+      {/* Fixed Glassmorphic Header */}
       <CustomNavbar
         sidebarOpen={sidebarOpen}
         onOpenSidebar={setSidebarOpen}
@@ -58,18 +71,25 @@ export function Template({ children }) {
         onLang={setLang}
       />
 
-      {/* Mobile Collapsible Navigation Drawer */}
+      {/* Mobile Collapsible Navigation Drawer + Backdrop */}
       {sidebarOpen && (
-        <div className="rf-mobile-drawer is-hidden-desktop">
-          {MENU_SECTIONS.map((section) => (
-            <MenuContainer
-              key={section.label}
-              label={section.label}
-              items={section.items}
-              onItemClick={closeSidebar}
-            />
-          ))}
-        </div>
+        <>
+          <div
+            className="rf-mobile-backdrop is-hidden-desktop"
+            onClick={closeSidebar}
+            aria-hidden="true"
+          />
+          <div className="rf-mobile-drawer is-hidden-desktop">
+            {MENU_SECTIONS.map((section) => (
+              <MenuContainer
+                key={section.label}
+                label={section.label}
+                items={section.items}
+                onItemClick={closeSidebar}
+              />
+            ))}
+          </div>
+        </>
       )}
 
       {/* Main Workspace: Fixed-Width Desktop Sidebar + Fluid Content */}

@@ -19,7 +19,7 @@ export function Pagination({
     >
       <div className="level-left">
         <span className="is-size-7 has-text-grey-dark">
-          Showing page <strong>{page}</strong> of <strong>{Math.max(1, totalPages)}</strong>
+          Page <strong>{page}</strong> / <strong>{Math.max(1, totalPages)}</strong>
           {typeof count === 'number' ? ` (${count} total)` : ''}
         </span>
       </div>

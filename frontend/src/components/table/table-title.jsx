@@ -1,14 +1,25 @@
 export function TabTitle({
-    badgeText='', title='Data list', subtitle=''
+    badgeText = '',
+    title = 'Data list',
+    subtitle = '',
 }) {
     return (
-        <div className="mb-5">
-            <span className="tag is-info is-rounded has-text-link has-text-weight-semibold mb-2">
-                {badgeText}
-            </span>
+        <div className="mb-4-mobile mb-5-tablet">
+            {badgeText && (
+                <span className="tag is-info is-light is-rounded has-text-weight-semibold mb-1-mobile mb-2-tablet">
+                    {badgeText}
+                </span>
+            )}
 
-            <h1 className="title is-3 has-text-link-dark mb-1">{title}</h1>
-            <p className="has-text-info-dark">{subtitle}</p>
+            <h1 className="title is-3-tablet is-5-mobile has-text-link-dark mb-1">
+                {title}
+            </h1>
+
+            {subtitle && (
+                <p className="is-size-6-tablet is-size-7-mobile has-text-grey-dark">
+                    {subtitle}
+                </p>
+            )}
         </div>
     );
 }

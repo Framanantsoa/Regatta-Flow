@@ -7,6 +7,9 @@ import { ErrorMessage } from '../../components/ui/error';
 import DataTable from '../../components/table/data-table';
 import { useCrews } from '../../hooks/use-crews';
 import { formatShortMonthEnGB } from '../../utils/stageDate';
+import { DetailHeader } from '../../components/ui/detail-header';
+import { DetailSubtitle } from '../../components/ui/detail-subtitle';
+import { DetailSectionSeparator } from '../../components/ui/detail-separator';
 
 const GENDER_BADGE = {
   MALE: 'is-info is-light',
@@ -144,26 +147,11 @@ export function CrewDetail() {
           </div>
         ) : (
           <div className="box has-background-white">
-            <div
-              className="level mb-4 pb-3"
-              style={{ borderBottom: '1px solid #edf2f7' }}
-            >
-              <div className="level-left">
-                <div>
-                  <span className="tag is-info is-light has-text-weight-semibold mb-2">
-                    {crew.season || `Season #${crew.season_id}`}
-                  </span>
-                  <h1 className="title is-3 has-text-info mb-1">
-                    {crew.club}
-                  </h1>
-                  <p className="has-text-grey is-size-7">
-                    Club #{crew.club_id} • Ship: {crew.ship || '—'}
-                    {crew.ship_id ? ` (#${crew.ship_id})` : ''}
-                  </p>
-                </div>
-              </div>
-
-              <div className="level-right">
+            <DetailHeader
+              badge={crew.season || `Season #${crew.season_id}`}
+              title={crew.club}
+              subtitle={`Club #${crew.club_id} • ${crew.ship || '—'}`}
+              actions={
                 <div className="buttons">
                   <Link
                     to={`/crews/${crew.club_id}/edit${editQuery}`}
@@ -175,12 +163,13 @@ export function CrewDetail() {
                     <span>Edit</span>
                   </Link>
                 </div>
-              </div>
-            </div>
+              }
+            />
 
             {/* Skipper Information */}
             <div className="mb-5">
-              <h2 className="title is-5 is-italic has-text-grey mb-3">Skipper Information</h2>
+              <DetailSubtitle label='Skipper Information' />
+
               <div className="columns is-multiline">
                 <DetailField label="Skipper Name" value={crew.skipper || '—'} />
                 <DetailField
@@ -199,11 +188,12 @@ export function CrewDetail() {
               </div>
             </div>
 
-            <hr className="my-4" style={{ backgroundColor: '#edf2f7' }} />
+            <DetailSectionSeparator />
 
             {/* Ship Information */}
             <div className="mb-5">
-              <h2 className="title is-5 is-italic has-text-grey mb-3">Ship Information</h2>
+              <DetailSubtitle label='Ship Information' />
+
               <div className="columns is-multiline">
                 <DetailField label="Ship Name" value={crew.ship || '—'} />
                 <DetailField label="Category" value={crew.shipCategory || '—'} />
@@ -214,13 +204,12 @@ export function CrewDetail() {
               </div>
             </div>
 
-            <hr className="my-4" style={{ backgroundColor: '#edf2f7' }} />
+            <DetailSectionSeparator />
 
             {/* Club Members */}
             <div className="mb-5">
-              <h2 className="title is-5 is-italic has-text-grey mb-3">
-                Crew Members ({crew.members?.length ?? 0})
-              </h2>
+              <DetailSubtitle label={`Crew Members (${crew.members?.length ?? 0})`} />
+              
               <div className="box has-background-info has-text-dark p-2">
                 <DataTable
                   columns={memberColumns}
@@ -232,13 +221,12 @@ export function CrewDetail() {
               </div>
             </div>
 
-            <hr className="my-4" style={{ backgroundColor: '#edf2f7' }} />
+            <DetailSectionSeparator />
 
             {/* Sponsors */}
             <div>
-              <h2 className="title is-5 is-italic has-text-grey mb-3">
-                Season Sponsors ({crew.sponsors?.length ?? 0})
-              </h2>
+              <DetailSubtitle label={`Season Sponsors (${crew.sponsors?.length ?? 0})`} />
+
               <div className="box has-background-info has-text-dark p-2">
                 <DataTable
                   columns={sponsorColumns}

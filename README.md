@@ -1,39 +1,39 @@
 # RegattaFlow
 
-**RegattaFlow** is a web application for managing boat race schedules, finals, skippers, crews, club memberships, and live rankings. Enhanced with a lightweight machine learning pipeline for race outcome predictions.
+**RegattaFlow** is a web application for managing regatta seasons, race stages, port courses, clubs, crews, ships, sponsors, live race standings, qualification rules, and an AI assistant connected to live championship data.
 
 ---
 
 ## Application Modules
 
-### 1. Event & Schedule Management
-Organizes the full competition calendar from preliminary races to the championship stage.
-- **Race Timeline:** Create, update, and browse scheduled boat race events with dates, venues, and race categories.
-- **Stage Structuring:** Separate qualifying heats from final championship events.
-- **Entry Lists:** Assign registered skippers and crews to specific scheduled races.
+### 1. Seasons, Stages & Port Courses
+Organizes multi-stage championships, race calendars, and port-to-port courses.
+- **Season Management:** Manage upcoming, active, completed, and archived seasons while protecting finished seasons from accidental edits.
+- **Stage Structuring:** Schedule qualifying heats, semifinals, and finals within each season's dates and format limits (up to 2 heats, 1 semifinal, and 1 final per season).
+- **Ports & Distances:** Maintain regatta ports and track nautical mile distances between departure and arrival ports.
 
-### 2. Skipper, Crew & Membership Management
-Centralizes participant records and organizational affiliations.
-- **Skipper Profiles:** Store skipper identities, registration details, and historical race records.
-- **Crew Rosters:** Link assigned crew members to each skipper and boat entry per event.
-- **Club Memberships:** Track club or federation affiliations and filter standings by club.
+### 2. Clubs, Crews, Ships & Sponsors
+Centralizes teams, vessels, rosters, and sponsorships across seasons.
+- **Skippers & Crew Rosters:** Store skipper profiles, club affiliations, and season-specific crew member rosters.
+- **Ships & Categories:** Link boats to their clubs and vessel categories along with boat dimensions.
+- **Sponsors & Quick Search:** Record sponsors and funding contributions per boat and season, with instant name search across clubs, boats, skippers, sponsors, and crew members.
 
-### 3. Scoring & Live Rankings
-Automates point calculation and competition leaderboards.
-- **Result Entry:** Record finish positions, race times, and penalties for each completed race.
-- **Automated Point Calculation:** Compute points per skipper using configurable scoring rules.
-- **Live Standings:** Display real-time individual and club leaderboards updated immediately after race results are saved.
+### 3. Standings, Timing & Automated Points
+Records race outcomes, calculates points, and manages stage advancement.
+- **Race Result Entry:** Record finish statuses (Finished, Did Not Finish, Did Not Start, Disqualified) and exact elapsed times down to the millisecond.
+- **Automated Point Calculation:** Rank finishers automatically by elapsed time and assign championship points.
+- **Qualification & Progression:** Automatically determine which boats qualify for the next stage—unassigned boats for heats, the top 5 finishers per heat for the semifinal, and the top 7 semifinalists for the final.
 
-### 4. Finals & Season Progression
-Tracks qualification paths across multi-stage tournaments or full seasons.
-- **Cumulative Season Points:** Aggregate scores across all scheduled qualifying events.
-- **Final Qualification:** Automatically determine which skippers advance to the final championship lineup based on cumulative standings or heat placements.
-- **Championship View:** Highlight final matchups, qualified crews, and final podium outcomes.
+### 4. RegattaFlow AI Assistant
+Provides a built-in conversational assistant focused strictly on RegattaFlow data and rules.
+- **Live Data Answers:** Look up standings, stages, seasons, ports, distances, crews, points, and qualified boats directly through natural conversation.
+- **App-Focused Scope:** Stays strictly focused on RegattaFlow competitions and records while declining unrelated topics.
+- **Interactive Chat Window:** Accessible from any page with live status indicators while the assistant searches and writes responses.
 
-### 5. Race Prediction & Analytics (ML Module)
-Provides lightweight, pre-race predictive insights without heavy runtime overhead.
-- **Offline Model Training (Python):** Train a tabular model (`scikit-learn`) on historical race data (past placements, average points, crew continuity, and club form) and export it to `.onnx` format.
-- **In-App Inference (Node.js):** Load the pre-trained `.onnx` model in Express via `onnxruntime-node` to serve win and podium probabilities before races start.
+### 5. Race Prediction & Analytics
+Provides lightweight pre-race predictive insights before events start.
+- **Historical Performance Analysis:** Uses past placements, average points, crew continuity, and club form to estimate race outcomes.
+- **Win & Podium Probabilities:** Displays pre-race win and podium likelihoods directly inside the application.
 
 ---
 
@@ -41,11 +41,11 @@ Provides lightweight, pre-race predictive insights without heavy runtime overhea
 
 | Layer | Technologies |
 | :--- | :--- |
-| **Frontend** | React, Vite, React Router, Axios |
-| **Backend API** | Node.js, Express, `onnxruntime-node` |
-| **Database** | MySQL |
+| **Frontend** | React, Vite, React Router, Axios, Bulma, Heroicons |
+| **Backend API** | Node.js, Express, Sequelize, `yup`, `@google/genai`, `onnxruntime-node` |
+| **Database** | MySQL (`8.4`) |
 | **ML Pipeline (Offline)** | Python, `scikit-learn`, `pandas`, `skl2onnx` / `onnx` |
-| **Deployment** | Netlify (Frontend), Render (Express API + ONNX inference), Free MySQL Host |
+| **Deployment** | Netlify (Frontend), Render (Express API + ONNX inference), TiDB-Cloud (MySQL host) |
 
 ---
 
@@ -55,3 +55,14 @@ Provides lightweight, pre-race predictive insights without heavy runtime overhea
 - **Package Manager:** `npm >= 10.x`
 - **Database:** MySQL `8.4`
 - **Python (Not required on production server):** Python `>= 3.11` with a virtual environment (`.venv`)
+
+---
+
+## Gemini API Key Setup (AI Assistant)
+
+1. Go to **Google AI Studio** (`https://aistudio.google.com/apikey`) and create a Gemini API key.
+2. Create or open `.env` in the backend root directory and paste your key:
+
+   ```env
+   GEMINI_API_KEY=your_gemini_api_key_here
+   

@@ -86,6 +86,26 @@
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
+.rf-chat-bubble.is-assistant strong {
+  color: #020617;
+  font-weight: 700;
+}
+
+.rf-chat-bubble.is-user strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.rf-chat-bubble.is-assistant .rf-chat-bold {
+  color: #020617;
+  font-weight: 700;
+}
+
+.rf-chat-bubble.is-user .rf-chat-bold {
+  color: #ffffff;
+  font-weight: 700;
+}
+
 /* Thinking & Writing Indicator */
 .rf-thinking-box {
   align-self: flex-start;

@@ -68,17 +68,7 @@ export class PortService
          pairRecord && pairRecord.distance_nm !== null && pairRecord.distance_nm !== undefined
             ? Number(pairRecord.distance_nm) : null;
 
-        return {
-            portA: {
-                port_id: rawPortA.port_id,
-                port_name: rawPortA.port_name,
-            },
-            portB: {
-                port_id: rawPortB.port_id,
-                port_name: rawPortB.port_name,
-            },
-            distance,
-        };
+        return { distance };
     }
 }
 

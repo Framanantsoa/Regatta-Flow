@@ -10,11 +10,14 @@ import { useChat } from '../../hooks/use-chat';
 import '../../assets/css/chat-widget.css';
 
 function renderFormattedText(text) {
-  // Renders inline **bold** segments safely without dangerouslySetInnerHTML
   const parts = String(text).split(/(\*\*[^*]+\*\*)/g);
   return parts.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**')) {
-      return <strong key={idx}>{part.slice(2, -2)}</strong>;
+      return (
+        <strong key={idx} className="rf-chat-bold">
+          {part.slice(2, -2)}
+        </strong>
+      );
     }
     return <span key={idx}>{part}</span>;
   });

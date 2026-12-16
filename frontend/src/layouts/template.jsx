@@ -11,6 +11,7 @@ import {
 import '../assets/css/template.css';
 import { MenuContainer } from '../components/ui/menu';
 import { CustomNavbar } from './header';
+import { ChatWidget } from '../components/ui/chat-widget';
 
 const iconProps = {
   style: { width: '1.125rem', height: '1.125rem' },
@@ -121,6 +122,8 @@ export function Template({ children }) {
           </div>
         </footer>
       )}
+
+      <ChatWidget />
     </div>
   );
 }

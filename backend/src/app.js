@@ -10,6 +10,7 @@ import pointRouter from './routes/point.route.js';
 import stageRouter from './routes/stage.route.js';
 import crewRouter from './routes/crew.route.js';
 import standingRouter from './routes/standing.route.js';
+import chatRouter from './routes/chat.route.js';
 
 const allowedOrigins = (process.env['CORS_ORIGIN']
  ?? 'http://localhost:5173')
@@ -46,6 +47,7 @@ app.use("/api/seasons", seasonRouter);
 app.use("/api/stages", stageRouter);
 app.use('/api/crews', crewRouter);
 app.use('/api/rankings', standingRouter);
+app.use('/api/chat', chatRouter);
 
 app.use(errorMiddleware);
 

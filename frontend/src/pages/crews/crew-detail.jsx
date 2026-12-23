@@ -192,13 +192,13 @@ export function CrewDetail() {
 
             {/* Ship Information */}
             <div className="mb-5">
-              <DetailSubtitle label='Ship Information' />
+              <DetailSubtitle label='Boat Information' />
 
               <div className="columns is-multiline">
-                <DetailField label="Ship Name" value={crew.ship || '—'} />
+                <DetailField label="Boat Name" value={crew.ship || '—'} />
                 <DetailField label="Category" value={crew.shipCategory || '—'} />
                 <DetailField
-                  label="Ship Size"
+                  label="Boat Size"
                   value={crew.shipSize ? `${crew.shipSize} m` : '—'}
                 />
               </div>

@@ -147,6 +147,25 @@ CREATE TABLE rankings (
     FOREIGN KEY (point_id) REFERENCES points(point_id)
 );
 
+CREATE TABLE stage_predictions (
+    prediction_id BIGINT NOT NULL AUTO_INCREMENT,
+    season_id INT NOT NULL,
+    stage_id INT NOT NULL,
+    ship_id INT NOT NULL,
+    predicted_rank INT UNSIGNED NOT NULL,
+    win_probability DECIMAL(6,5) NOT NULL,
+    score DECIMAL(8,4) NOT NULL,
+    source_fingerprint CHAR(64) NOT NULL,
+    computed_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    PRIMARY KEY (prediction_id),
+    UNIQUE KEY uq_stage_predictions_stage_ship (stage_id, ship_id),
+
+    FOREIGN KEY (season_id) REFERENCES seasons (season_id) ON DELETE CASCADE,
+    FOREIGN KEY (stage_id) REFERENCES stages (stage_id)  ON DELETE CASCADE,
+    FOREIGN KEY (ship_id) REFERENCES ships (ship_id)   ON DELETE CASCADE
+);
+
 
 -- ALTERS
 ALTER TABLE seasons
@@ -180,8 +199,12 @@ ALTER TABLE skippers ADD CONSTRAINT uq_skippers_skipper_name UNIQUE (skipper_nam
 
 ALTER TABLE sponsors ADD CONSTRAINT uq_sponsors_sponsor_name UNIQUE (sponsor_name);
 
+
 -- INDEXES
 CREATE INDEX idx_stages_deleted_at ON stages (deleted_at);
+
+CREATE INDEX idx_stage_predictions_lookup ON stage_predictions (ship_id, stage_id);
+
 
 -- VIEWS
 CREATE OR REPLACE VIEW v_stages AS

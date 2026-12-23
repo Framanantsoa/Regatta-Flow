@@ -60,7 +60,7 @@ export function ChatWidget() {
                   RegattaFlow Assistant
                 </p>
                 <p className="is-size-7" style={{ opacity: 0.85 }}>
-                  {isThinking ? 'Analyzing database...' : 'Online • Championship Data'}
+                  {isThinking ? 'Analyzing database...' : 'Online'}
                 </p>
               </div>
             </div>
@@ -129,7 +129,7 @@ export function ChatWidget() {
                 <input
                   type="text"
                   className="input rf-chat-input"
-                  placeholder="Ask about standings, stages, crews..."
+                  placeholder="Ask something about the platform..."
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   disabled={isThinking}
@@ -166,7 +166,7 @@ export function ChatWidget() {
         ) : (
           <ChatBubbleLeftRightIcon style={{ width: '1.2rem', height: '1.2rem' }} />
         )}
-        <span>{isOpen ? 'Close' : 'Ask RegattaFlow'}</span>
+        <span>{isOpen ? 'Close' : 'Open Chat'}</span>
       </button>
     </>
   );

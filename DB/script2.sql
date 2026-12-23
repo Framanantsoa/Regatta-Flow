@@ -47,7 +47,7 @@ INSERT INTO port_distances (port_a_id, port_b_id, distance_nm) VALUES
 (4, 6, 2.16); -- Ivondro <-> Akanin'ny Nofy (4.00 km)
 
 
-INSERT INTO seasons (season_name, season_year, start_date, end_date, status)
-VALUES
-  ('2026 Championship Season', 2026, '2026-12-15', '2026-12-27', 'ACTIVE'),
-  ('2027 Championship Season', 2027, '2027-03-01', '2027-03-13', 'UPCOMING');
+-- INSERT INTO seasons (season_name, season_year, start_date, end_date, status)
+-- VALUES
+--   ('2026 Championship Season', 2026, '2026-12-15', '2026-12-27', 'ACTIVE'),
+--   ('2027 Championship Season', 2027, '2027-03-01', '2027-03-13', 'UPCOMING');

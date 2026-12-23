@@ -33,10 +33,10 @@ function scheduledAtSchema({ required = true } = {}) {
     .typeError('Schedule date and time must be a valid date')
     .test(
       'more-than-two-days',
-      'Schedule date and time must be more than 2 days after today',
+      'Schedule date and time must be more than 1 days after today',
       (value) => {
         if (!value) return !required;
-        return value > addDays(new Date(), 2);
+        return value > addDays(new Date(), 1);
       }
     );
 

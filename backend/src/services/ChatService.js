@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { GoogleGenAI, Type } from '@google/genai';
-import { Point, Port, Season, Stage } from '../models/index.js';
+import { Point } from '../models/index.js';
 import portService from './PortService.js';
 import seasonService from './SeasonService.js';
 import stageService from './StageService.js';

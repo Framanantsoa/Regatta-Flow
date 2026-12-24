@@ -26,11 +26,7 @@ export class StageController extends ApiController
       throw new AppError('Stage not found', 404);
     }
 
-    const data = {
-      detail: stage, ranking: {}
-    } 
-
-    return this.ok(res, data, 'Stage retrieved successfully');
+    return this.ok(res, stage, 'Stage retrieved successfully');
   }
 
 

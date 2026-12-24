@@ -6,11 +6,11 @@ import { QuickStat } from '../components/ui/quick-stat';
 const HIGHLIGHTS = [
   {
     tag: 'Live Leaderboard',
-    title: 'Real-Time Standings',
+    title: 'Real-Time Statistics',
     description:
       'Track cumulative high-point totals, stage placements, and fleet rankings as boats cross the finish line.',
-    to: '/standings',
-    cta: 'View Standings',
+    to: '/statistics',
+    cta: 'View Statistics',
     boxClass: 'has-background-info-light',
   },
   {
@@ -27,7 +27,7 @@ const HIGHLIGHTS = [
     title: 'Ships, Clubs & Skippers',
     description:
       'Browse registered yachts by class category, inspect club crews, and review skipper and sponsor profiles.',
-    to: '/ships',
+    to: '/crews',
     cta: 'Browse Fleet',
     boxClass: 'has-background-info-light',
   },
@@ -41,47 +41,47 @@ const QUICK_STATS = [
 ];
 
 export function Home() {
-    return (
-        <div>
-            <Hero />
+  return (
+    <div>
+      <Hero />
 
-            {/* Quick Telemetry Strip */}
-            <section className="section py-5 px-0">
-                <div className="columns is-multiline is-mobile">
-                    {QUICK_STATS.map((stat, i) => (
-                        <QuickStat key={stat.label ?? i}
-                         label={stat.label} 
-                         value={stat.value} 
-                        />
-                    ))}
-                </div>
-            </section>
-
-            {/* Feature Cards */}
-            <section className="section pt-3 pb-6 px-0">
-                <div className="mb-5">
-                    <h2 className="title is-3 has-text-link-dark mb-2">Championship Overview</h2>
-                    <p className="subtitle is-6 has-text-info-dark">
-                        Jump straight into standings, stage schedules, or registered ships and clubs.
-                    </p>
-                </div>
-
-                <div className="columns is-multiline">
-                    {HIGHLIGHTS.map((item) => (
-                        <FeatureCard
-                         key={item.title}
-                         tag={item.tag}
-                         title={item.title}
-                         description={item.description}
-                         cta={item.cta}
-                         to={item.to}
-                         boxClass={item.boxClass}
-                        />
-                    ))}
-                </div>
-            </section>
+      {/* Quick Telemetry Strip */}
+      <section className="section py-5 px-0">
+        <div className="columns is-multiline is-mobile">
+          {QUICK_STATS.map((stat, i) => (
+            <QuickStat key={stat.label ?? i}
+              label={stat.label}
+              value={stat.value}
+            />
+          ))}
         </div>
-    );
+      </section>
+
+      {/* Feature Cards */}
+      <section className="section pt-3 pb-6 px-0">
+        <div className="mb-5">
+          <h2 className="title is-3 has-text-link-dark mb-2">Championship Overview</h2>
+          <p className="subtitle is-6 has-text-info-dark">
+            Jump straight into standings, stage schedules, or registered ships and clubs.
+          </p>
+        </div>
+
+        <div className="columns is-multiline">
+          {HIGHLIGHTS.map((item) => (
+            <FeatureCard
+              key={item.title}
+              tag={item.tag}
+              title={item.title}
+              description={item.description}
+              cta={item.cta}
+              to={item.to}
+              boxClass={item.boxClass}
+            />
+          ))}
+        </div>
+      </section>
+    </div>
+  );
 }
 
 export default Home;

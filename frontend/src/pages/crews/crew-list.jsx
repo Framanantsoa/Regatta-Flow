@@ -73,7 +73,7 @@ export function CrewList() {
       ),
     },
     {
-      key: 'ship', label: 'Ship',
+      key: 'boat', label: 'Boat',
       render: (row) => (
         <span className="has-text-dark">{row.ship || '—'}</span>
       ),
@@ -151,35 +151,37 @@ export function CrewList() {
 
         <div className="box has-background-white mb-4">
           <div className="columns is-multiline is-vcentered">
-            <div className="column is-6">
+
+            <div className="column is-4">
               <label className="label is-small has-text-link-dark">Search</label>
               <input
                 type="text"
                 className="input is-small"
-                placeholder="Search by club, ship, or skipper name..."
+                placeholder="Search by club, boat, or skipper name..."
                 value={search}
                 onChange={(e) => handleSearchChange(e.target.value)}
               />
             </div>
 
-            <div className="column is-6">
+            <div className="column is-3">
               <label className="label is-small has-text-link-dark">Season</label>
+              <div className="select is-small is-fullwidth">
+                <select
+                  value={seasonId}
+                  onChange={(e) => handleSeasonChange(e.target.value)}
+                >
+                  <option value="">All Seasons</option>
+                  {seasons.map((s) => (
+                    <option key={s.season_id} value={s.season_id}>
+                      {s.season_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="column is-6">
               <div className="field is-grouped">
-                <div className="control is-expanded">
-                  <div className="select is-small is-fullwidth">
-                    <select
-                      value={seasonId}
-                      onChange={(e) => handleSeasonChange(e.target.value)}
-                    >
-                      <option value="">All Seasons</option>
-                      {seasons.map((s) => (
-                        <option key={s.season_id} value={s.season_id}>
-                          {s.season_name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
                 <div className="control">
                   <Button
                     type="button"
@@ -192,6 +194,7 @@ export function CrewList() {
                 </div>
               </div>
             </div>
+
           </div>
         </div>
 

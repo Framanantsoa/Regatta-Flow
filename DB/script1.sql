@@ -147,6 +147,25 @@ CREATE TABLE rankings (
     FOREIGN KEY (point_id) REFERENCES points(point_id)
 );
 
+CREATE TABLE stage_predictions (
+    prediction_id BIGINT NOT NULL AUTO_INCREMENT,
+    season_id INT NOT NULL,
+    stage_id INT NOT NULL,
+    ship_id INT NOT NULL,
+    predicted_rank INT UNSIGNED NOT NULL,
+    win_probability DECIMAL(6,5) NOT NULL,
+    score DECIMAL(8,4) NOT NULL,
+    source_fingerprint CHAR(64) NOT NULL,
+    computed_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    PRIMARY KEY (prediction_id),
+    UNIQUE KEY uq_stage_predictions_stage_ship (stage_id, ship_id),
+
+    FOREIGN KEY (season_id) REFERENCES seasons (season_id) ON DELETE CASCADE,
+    FOREIGN KEY (stage_id) REFERENCES stages (stage_id)  ON DELETE CASCADE,
+    FOREIGN KEY (ship_id) REFERENCES ships (ship_id)   ON DELETE CASCADE
+);
+
 
 -- ALTERS
 ALTER TABLE seasons
@@ -180,8 +199,12 @@ ALTER TABLE skippers ADD CONSTRAINT uq_skippers_skipper_name UNIQUE (skipper_nam
 
 ALTER TABLE sponsors ADD CONSTRAINT uq_sponsors_sponsor_name UNIQUE (sponsor_name);
 
+
 -- INDEXES
 CREATE INDEX idx_stages_deleted_at ON stages (deleted_at);
+
+CREATE INDEX idx_stage_predictions_lookup ON stage_predictions (ship_id, stage_id);
+
 
 -- VIEWS
 CREATE OR REPLACE VIEW v_stages AS
@@ -266,3 +289,104 @@ FROM rankings r
 JOIN stages st ON st.stage_id = r.stage_id
 LEFT JOIN points p ON p.point_id = r.point_id
 WHERE st.deleted_at IS NULL;
+
+
+-- PROCEDURES
+DELIMITER $$
+
+DROP PROCEDURE IF EXISTS sp_get_season_actual_summary $$
+DROP PROCEDURE IF EXISTS sp_get_season_actual_boats $$
+
+CREATE PROCEDURE sp_get_season_actual_summary(IN p_season_id INT)
+BEGIN
+    DECLARE v_exists INT DEFAULT 0;
+
+    SELECT COUNT(*)
+      INTO v_exists
+      FROM seasons
+     WHERE season_id = p_season_id;
+
+    IF v_exists = 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Season not found';
+    END IF;
+
+    SELECT
+        COALESCE(s.stages_completed, 0) AS stagesCompleted,
+        COALESCE(leader.ship_name, '') AS topBoat,
+        COALESCE(ROUND(r_stats.avg_points, 1), 0) AS avgPoints
+    FROM (SELECT p_season_id AS season_id) base
+    LEFT JOIN (
+        SELECT
+            vr.season_id,
+            COUNT(DISTINCT vr.stage_id) AS stages_completed
+        FROM v_rankings vr
+        WHERE vr.season_id = p_season_id
+        GROUP BY vr.season_id
+    ) s ON s.season_id = base.season_id
+    LEFT JOIN (
+        SELECT
+            vr.season_id,
+            AVG(vr.point_value) AS avg_points
+        FROM v_rankings vr
+        WHERE vr.season_id = p_season_id
+        GROUP BY vr.season_id
+    ) r_stats ON r_stats.season_id = base.season_id
+    LEFT JOIN (
+        SELECT
+            vr.season_id,
+            sh.ship_name,
+            SUM(vr.point_value) AS total_points
+        FROM v_rankings vr
+        JOIN ships sh ON sh.ship_id = vr.ship_id
+        WHERE vr.season_id = p_season_id
+        GROUP BY vr.season_id, sh.ship_id, sh.ship_name
+        ORDER BY total_points DESC, sh.ship_name ASC
+        LIMIT 1
+    ) leader ON leader.season_id = base.season_id;
+END $$
+
+CREATE PROCEDURE sp_get_season_actual_boats(IN p_season_id INT)
+BEGIN
+    DECLARE v_exists INT DEFAULT 0;
+
+    SELECT COUNT(*)
+      INTO v_exists
+      FROM seasons
+     WHERE season_id = p_season_id;
+
+    IF v_exists = 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Season not found';
+    END IF;
+
+    SELECT
+        sh.ship_id AS shipId,
+        sh.ship_name AS name,
+        c.club_name AS club,
+        COALESCE(SUM(vr.point_value), 0) AS points,
+        COALESCE(
+            ROUND(
+                (
+                    SUM(
+                        CASE
+                            WHEN vr.race_status = 'FINISHED'
+                             AND vr.finish_position IS NOT NULL
+                             AND vr.finish_position <= 3
+                            THEN 1 ELSE 0
+                        END
+                    ) * 100.0
+                ) / NULLIF(COUNT(vr.ranking_id), 0),
+                1
+            ),
+            0.0
+        ) AS top3Rate
+    FROM v_rankings vr
+    JOIN ships sh ON sh.ship_id = vr.ship_id
+    JOIN clubs c ON c.club_id = sh.club_id
+    WHERE vr.season_id = p_season_id
+    GROUP BY sh.ship_id, sh.ship_name, c.club_name
+    ORDER BY points DESC, top3Rate DESC, sh.ship_name ASC;
+END $$
+
+DELIMITER ;

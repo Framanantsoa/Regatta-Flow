@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 import {
-  TrophyIcon,
   MapIcon,
   CalendarDaysIcon,
   UsersIcon,
   MapPinIcon,
   ShieldCheckIcon,
+  ClipboardIcon,
 } from '@heroicons/react/24/outline';
 import '../assets/css/template.css';
 import { MenuContainer } from '../components/ui/menu';
@@ -23,7 +23,7 @@ const MENU_SECTIONS = [
   {
     label: 'Championship',
     items: [
-      { to: '/standings', label: 'Standings', icon: <TrophyIcon {...iconProps} /> },
+      { to: '/statistics', label: 'Statistics', icon: <ClipboardIcon {...iconProps} /> },
       { to: '/stages', label: 'Stages & Courses', icon: <MapIcon {...iconProps} /> },
       { to: '/seasons', label: 'Seasons', icon: <CalendarDaysIcon {...iconProps} /> },
       { to: '/rules', label: 'Points & Rules', icon: <ShieldCheckIcon {...iconProps} /> },

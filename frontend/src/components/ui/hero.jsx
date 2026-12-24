@@ -25,8 +25,8 @@ export function Hero() {
         </p>
 
         <div className="buttons rf-hero-buttons is-centered">
-          <Button to="/standings" variant="infoLink">
-            View Live Standings
+          <Button to="/statistics" variant="infoLink">
+            View Live Statistics
           </Button>
 
           <Button to="/stages" variant="lightOutlined">

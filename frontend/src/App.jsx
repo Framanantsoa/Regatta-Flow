@@ -12,6 +12,7 @@ import CrewList from './pages/crews/crew-list.jsx';
 import CrewDetail from './pages/crews/crew-detail.jsx';
 import CrewForm from './pages/crews/crew-form.jsx';
 import StandingForm from './pages/standings/standing-form.jsx';
+import Statistics from './pages/statistics.jsx';
 
 function AppLayout() {
   return (
@@ -39,6 +40,8 @@ function App() {
         <Route path="/crews/:id/edit" element={<CrewForm />} />
 
         <Route path="/stages/:id/standings" element={<StandingForm />} />
+
+        <Route path="/statistics" element={<Statistics />} />
 
         <Route path="*" element={<NotFound />} />
       </Route>

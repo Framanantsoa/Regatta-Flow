@@ -6,11 +6,9 @@ import requests
 BASE_URL = os.getenv("API_URL", "http://localhost:3000/api")
 ENDPOINT = f"{BASE_URL.rstrip('/')}/crews"
 SEASON_ID = int(os.getenv("SEASON_ID", "1"))
-CATEGORY_ID = int(os.getenv("CATEGORY_ID", "1"))
 TOTAL_CREWS = 16
 
 GENDERS = ["MALE", "FEMALE"]
-SPONSOR_GENDERS = [None, "MALE", "FEMALE"]
 
 SKIPPER_NAMES = [
     "Patricia Lalao",
@@ -86,7 +84,7 @@ def build_crew_payload(index: int) -> dict:
     sponsors = [
         {
             "sponsor_name": name,
-            "gender": random.choice(SPONSOR_GENDERS),
+            "gender": None,
             "spent_money": round(random.uniform(500.0, 5000.0), 2),
         }
         for name in chosen_sponsors
@@ -97,10 +95,10 @@ def build_crew_payload(index: int) -> dict:
         "skipper_name": skipper_name,
         "gender": skipper_gender,
         "birthday": random_birthday(1978, 2000),
-        "club_name": f"Regatta Club {num:02d}",
+        "club_name": f"R. Club {num:02d}",
         "ship_name": f"Lakana Spirit {num:02d}",
-        "category_id": CATEGORY_ID,
-        "ship_size": round(random.uniform(6.5, 14.0), 2),
+        "category_id": random.randint(1, 3),
+        "ship_size": None,
         "members": members,
         "sponsors": sponsors,
     }

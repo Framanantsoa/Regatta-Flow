@@ -13,7 +13,6 @@ import defineShip from './Ship.js';
 import defineShipSponsor from './ShipSponsor.js';
 import definePoint from './Point.js';
 import defineRanking from './Ranking.js';
-import defineStagePrediction from './StagePrediction.js';
 import defineVStage from './VStage.js';
 import defineVCrew from './VCrew.js';
 import defineVRanking from './VRanking.js';
@@ -34,7 +33,6 @@ const Ship = defineShip(db);
 const ShipSponsor = defineShipSponsor(db);
 const Point = definePoint(db);
 const Ranking = defineRanking(db);
-const StagePrediction = defineStagePrediction(db);
 const VStage = defineVStage(db);
 const VCrew = defineVCrew(db);
 const VRanking = defineVRanking(db);
@@ -132,16 +130,6 @@ Ranking.belongsTo(Ship, { foreignKey: 'ship_id', as: 'ship' });
 Point.hasMany(Ranking, { foreignKey: 'point_id', as: 'rankings' });
 Ranking.belongsTo(Point, { foreignKey: 'point_id', as: 'point' });
 
-// Season, Stage & Ship <-> StagePrediction
-Season.hasMany(StagePrediction, { foreignKey: 'season_id', as: 'predictions' });
-StagePrediction.belongsTo(Season, { foreignKey: 'season_id', as: 'season' });
-
-Stage.hasMany(StagePrediction, { foreignKey: 'stage_id', as: 'predictions' });
-StagePrediction.belongsTo(Stage, { foreignKey: 'stage_id', as: 'stage' });
-
-Ship.hasMany(StagePrediction, { foreignKey: 'ship_id', as: 'predictions' });
-StagePrediction.belongsTo(Ship, { foreignKey: 'ship_id', as: 'ship' });
-
 // View Associations (for read queries)
 VRanking.belongsTo(VStage, { foreignKey: 'stage_id', as: 'stage' });
 VRanking.belongsTo(Ship, { foreignKey: 'ship_id', as: 'ship' });
@@ -163,7 +151,6 @@ export {
   ShipSponsor,
   Point,
   Ranking,
-  StagePrediction,
   VStage,
   VCrew,
   VRanking,

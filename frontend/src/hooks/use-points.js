@@ -15,7 +15,7 @@ function isCanceled(err) {
 }
 
 /**
- * Fetches all points from `/api/points`.
+ * Fetches all points from `/points`.
  */
 export function usePoints() {
   const [points, setPoints] = useState([]);
@@ -31,7 +31,7 @@ export function usePoints() {
     setError('');
 
     api
-      .get('/api/points', { signal: controller.signal })
+      .get('/points', { signal: controller.signal })
       .then(({ data }) => {
         const list = Array.isArray(data) ? data : data?.data ?? [];
         setPoints(Array.isArray(list) ? list : []);

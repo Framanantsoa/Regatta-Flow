@@ -39,7 +39,7 @@ export function useChat() {
       setIsThinking(true);
 
       try {
-        const response = await api.post('/api/chat', {
+        const response = await api.post('/chat', {
           message: trimmed,
           history: historyPayload,
         });

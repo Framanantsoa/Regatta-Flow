@@ -31,7 +31,7 @@ function extractItem(data) {
 }
 
 /**
- * Fetches seasons from `/api/seasons` with optional query parameters.
+ * Fetches seasons from `/seasons` with optional query parameters.
  *
  * @param {Object} [params] - e.g. `{ page, limit, season_year, status, search, sortBy, sortOrder, includeStages }`
  */
@@ -53,7 +53,7 @@ export function useSeasons(params = {}) {
         const parsedParams = JSON.parse(paramsKey);
 
         api
-         .get('/api/seasons', {
+         .get('/seasons', {
             params: parsedParams, signal: controller.signal,
          })
          .then(({ data }) => {
@@ -84,7 +84,7 @@ export function useSeasons(params = {}) {
 }
 
 /**
- * Fetches a single season by ID from `/api/seasons/:id`.
+ * Fetches a single season by ID from `/seasons/:id`.
  *
  * @param {number|string|null|undefined} seasonId
  * @param {Object} [params] - e.g. `{ includeStages: true }`
@@ -112,7 +112,7 @@ export function useSeason(seasonId, params = {}) {
         setError('');
 
         api
-         .get(`/api/seasons/${numericId}`, {
+         .get(`/seasons/${numericId}`, {
             params: JSON.parse(paramsKey), signal: controller.signal,
          })
          .then(({ data }) => {

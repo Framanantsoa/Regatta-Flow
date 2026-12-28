@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
   withCredentials: true,
 });
 
@@ -31,12 +31,12 @@ export function useCrews(initialFilters = null) {
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
 
-  // 1. GET /api/crews
+  // 1. GET /crews
   const fetchCrews = useCallback(async (params = {}) => {
     setLoading(true);
     setError('');
     try {
-      const response = await api.get('/api/crews', { params });
+      const response = await api.get('/crews', { params });
       const payload = response.data?.data ?? response.data;
 
       if (payload && Array.isArray(payload.rows)) {
@@ -69,12 +69,12 @@ export function useCrews(initialFilters = null) {
     }
   }, []);
 
-  // 2. GET /api/crews/:id
+  // 2. GET /crews/:id
   const fetchCrewById = useCallback(async (id, params = {}) => {
     setLoading(true);
     setError('');
     try {
-      const response = await api.get(`/api/crews/${id}`, { params });
+      const response = await api.get(`/crews/${id}`, { params });
       const item = response.data?.data ?? response.data ?? null;
       setCrew(item);
       return item;
@@ -87,13 +87,13 @@ export function useCrews(initialFilters = null) {
     }
   }, []);
 
-  // 3. POST /api/crews
+  // 3. POST /crews
   const createCrew = useCallback(async (payload) => {
     setSubmitting(true);
     setError('');
     setFieldErrors({});
     try {
-      const response = await api.post('/api/crews', payload);
+      const response = await api.post('/crews', payload);
       const created = response.data?.data ?? response.data;
       setCrew(created);
       setMeta((prev) => ({
@@ -110,13 +110,13 @@ export function useCrews(initialFilters = null) {
     }
   }, []);
 
-  // 4. PUT /api/crews/:id
+  // 4. PUT /crews/:id
   const updateCrew = useCallback(async (id, payload) => {
     setSubmitting(true);
     setError('');
     setFieldErrors({});
     try {
-      const response = await api.put(`/api/crews/${id}`, payload);
+      const response = await api.put(`/crews/${id}`, payload);
       const updated = response.data?.data ?? response.data;
       setCrew(updated);
       setCrews((prev) =>

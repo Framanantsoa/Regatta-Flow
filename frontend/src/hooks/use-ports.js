@@ -15,7 +15,7 @@ function isCanceled(err) {
 }
 
 /**
- * Fetches all ports from `/api/ports`.
+ * Fetches all ports from `/ports`.
  */
 export function usePorts() {
   const [ports, setPorts] = useState([]);
@@ -31,7 +31,7 @@ export function usePorts() {
     setError('');
 
     api
-      .get('/api/ports', { signal: controller.signal })
+      .get('/ports', { signal: controller.signal })
       .then(({ data }) => {
         const list = Array.isArray(data) ? data : data?.data ?? [];
         setPorts(Array.isArray(list) ? list : []);
@@ -51,7 +51,7 @@ export function usePorts() {
 }
 
 /**
- * Fetches leg distance from `/api/ports/distance?from=A&to=B`.
+ * Fetches leg distance from `/ports/distance?from=A&to=B`.
  */
 export function usePortDistance(fromPortId, toPortId) {
   const [result, setResult] = useState(null);
@@ -81,7 +81,7 @@ export function usePortDistance(fromPortId, toPortId) {
     setError('');
 
     api
-      .get('/api/ports/distance', {
+      .get('/ports/distance', {
         params: { from, to },
         signal: controller.signal,
       })

@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
   withCredentials: true,
 });
 
@@ -22,7 +22,7 @@ export function useStandings() {
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
 
-  // GET /api/rankings/eligible?stage_id=...
+  // GET /rankings/eligible?stage_id=...
   const fetchEligibleShips = useCallback(async (stageId) => {
     if (!stageId) {
       setEligibleShips([]);
@@ -31,7 +31,7 @@ export function useStandings() {
     setLoadingEligible(true);
     setError('');
     try {
-      const response = await api.get('/api/rankings/eligible', {
+      const response = await api.get('/rankings/eligible', {
         params: { stage_id: Number(stageId) },
       });
       const list = Array.isArray(response.data?.data)
@@ -50,13 +50,13 @@ export function useStandings() {
     }
   }, []);
 
-  // POST /api/rankings -> { stage_id, ranking }
+  // POST /rankings -> { stage_id, ranking }
   const createStandings = useCallback(async ({ stage_id, ranking }) => {
     setSubmitting(true);
     setError('');
     setFieldErrors({});
     try {
-      const response = await api.post('/api/rankings', {
+      const response = await api.post('/rankings', {
         stage_id: Number(stage_id),
         ranking,
       });
@@ -70,13 +70,13 @@ export function useStandings() {
     }
   }, []);
 
-  // PUT /api/rankings/:stageId -> { ranking }
+  // PUT /rankings/:stageId -> { ranking }
   const updateStandings = useCallback(async (stageId, ranking) => {
     setSubmitting(true);
     setError('');
     setFieldErrors({});
     try {
-      const response = await api.put(`/api/rankings/${stageId}`, {
+      const response = await api.put(`/rankings/${stageId}`, {
         ranking,
       });
       return response.data?.data ?? response.data;

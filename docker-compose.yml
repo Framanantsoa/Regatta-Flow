@@ -1,0 +1,60 @@
+services:
+  mysql:
+    image: mariadb:10
+    container_name: mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-regattaflow}
+      MYSQL_USER: ${MYSQL_USER:-regatta_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-regatta_pwd12@34!}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./DB:/docker-entrypoint-initdb.d
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+    networks:
+      - regatta-net
+
+  backend:
+    build: ./backend
+    container_name: backend
+    restart: always
+    environment:
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_USER: ${MYSQL_USER:-regatta_user}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-regatta_pwd12@34!}
+      DB_NAME: ${MYSQL_DATABASE:-regattaflow}
+      DB_SSL: "false"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    networks:
+      - regatta-net
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "5100:80"
+    networks:
+      - regatta-net
+
+volumes:
+  mysql_data:
+
+networks:
+  regatta-net:
+    driver: bridge

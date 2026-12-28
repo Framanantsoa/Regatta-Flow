@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-const API_BASE = import.meta.env.VITE_API_URL ?? "http://localhost:3000/api";
+const API_BASE = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
 export function useStats(seasonId) {
    const [actual, setActual] = useState(null);
@@ -31,8 +31,8 @@ export function useStats(seasonId) {
          try {
             const query = `season_id=${encodeURIComponent(seasonId)}`;
             const [actualRes, forecastRes] = await Promise.all([
-               fetch(`${API_BASE}/api/stats/actual?${query}`, { signal: controller.signal }),
-               fetch(`${API_BASE}/api/stats/forecast?${query}`, { signal: controller.signal }),
+               fetch(`${API_BASE}/stats/actual?${query}`, { signal: controller.signal }),
+               fetch(`${API_BASE}/stats/forecast?${query}`, { signal: controller.signal }),
             ]);
 
             const [actualJson, forecastJson] = await Promise.all([

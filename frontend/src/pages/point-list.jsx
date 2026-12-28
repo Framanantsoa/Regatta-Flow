@@ -5,10 +5,11 @@ import {
   FunnelIcon,
   TrophyIcon,
 } from '@heroicons/react/24/outline';
-import { Button } from '../components/ui/button';
 import { WorkflowSteps } from '../components/ui/workflow-steps';
 import DataTable from '../components/table/data-table';
 import { usePoints } from '../hooks/use-points';
+import { TabTitle } from '../components/table/table-title';
+import { ErrorMessage } from '../components/ui/error';
 
 const RACE_RULE_STEPS = [
   {
@@ -53,77 +54,46 @@ export function PointList() {
     return points;
   }, [points]);
 
-  const pointColumns = useMemo(
-    () => [
-      {
-        key: 'position',
-        label: 'Position',
-        width: '8rem',
-        render: (item) => (
-          <span className="has-text-weight-semibold has-text-dark">
-            #{item.point_id}
-          </span>
-        ),
-      },
-      {
-        key: 'point_value',
-        label: 'Points',
-        align: 'right',
-        width: '8rem',
-        render: (item) => (
-          <span className="tag is-info is-rounded has-background-info-dark has-text-info-light has-text-weight-bold">
-            {item.point_value} pts
-          </span>
-        ),
-      },
-    ],
-    []
-  );
+  const pointColumns = useMemo(() => [
+    {
+      key: 'position', label: 'Position', width: '8rem',
+      render: (item) => (
+        <span className="has-text-weight-semibold has-text-dark">
+          #{item.point_id}
+        </span>
+      ),
+    },
+    {
+      key: 'point_value', label: 'Points', align: 'right', width: '8rem',
+      render: (item) => (
+        <span className="tag is-info is-rounded has-background-info-dark has-text-info-light has-text-weight-bold">
+          {item.point_value} pts
+        </span>
+      ),
+    },
+  ], []);
 
   return (
     <section className="section py-5 px-0">
       <div className="container">
-        <div className="mb-5">
-          <span className="tag is-info is-rounded has-text-link has-text-weight-semibold mb-2">
-            Format & Scoring
-          </span>
-          <h1 className="title is-3 has-text-link-dark mb-1">Race Rules & Points</h1>
-          <p className="has-text-info-dark">
-            Season progression format (16 clubs → heats → semifinal → final) and finishing points table.
-          </p>
-        </div>
+        <TabTitle 
+          badgeText='Format & Scoring'
+          title='Race Rules & Points' 
+          subtitle='Season progression format (16 clubs → heats → semifinal → final) and finishing points table.'
+        />
 
         <div className="mb-5">
           <h2 className="title is-5 has-text-link-dark mb-3">Game Rules</h2>
           <WorkflowSteps steps={RACE_RULE_STEPS} />
         </div>
 
-        {error && (
-          <div className="notification is-danger is-light mb-4">
-            <div className="level is-mobile mb-0">
-              <div className="level-left">
-                <span>{error}</span>
-              </div>
-              {typeof refetch === 'function' && (
-                <div className="level-right">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="is-small"
-                    onClick={refetch}
-                  >
-                    Retry
-                  </Button>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+        {error && <ErrorMessage text={error} />}
 
         <div className="box has-background-info has-text-dark p-2 mb-5">
           <div className="px-3 pt-2 pb-1">
             <h2 className="title is-5 has-text-link-dark mb-0">Points Scale</h2>
           </div>
+
           <DataTable
             columns={pointColumns}
             rows={sortedPoints}

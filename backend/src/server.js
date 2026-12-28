@@ -1,6 +1,7 @@
 import { app } from './app.js';
 import db from '../config/database.js';
 import { initJobs } from './jobs/index.js';
+import 'dotenv/config';
 
 const PORT = process.env.PORT || 3000;
 

@@ -10,7 +10,19 @@ const STAGE_LIMITS = {
   FINAL: 1,
 };
 
+const ALLOWED_STAGE_SORT_FIELDS = new Set([
+  'scheduled_at',
+  'stage_name',
+  'stage_type',
+  'distance_nm',
+  'stage_id',
+]);
+
 const LOCKED_SEASON_STATUSES = new Set(['COMPLETED', 'ARCHIVED']);
+
+function escapeLikePattern(value) {
+  return String(value).trim().replace(/[\\%_]/g, '\\$&');
+}
 
 function offsetToMinutes(offsetStr = '+03:00') {
   const match = /^([+-])(\d{2}):(\d{2})$/.exec(String(offsetStr).trim());
@@ -50,49 +62,83 @@ function assertScheduledWithinSeason(scheduledAt, timezoneOffset, season) {
   }
 }
 
-export class StageService {
+export class StageService 
+{
+    /**
+   * Fetches paginated & filtered stages from `v_stages`.
+   *
+   * @param {object} [filters]
+   * @param {number} [filters.page=1]
+   * @param {number} [filters.limit=10]
+   * @param {number} [filters.season_id]
+   * @param {'HEAT'|'SEMIFINAL'|'FINAL'} [filters.stage_type]
+   * @param {number} [filters.starting_port]
+   * @param {number} [filters.finishing_port]
+   * @param {string} [filters.search]
+   * @param {string} [filters.sortBy='scheduled_at']
+   * @param {'ASC'|'DESC'} [filters.sortOrder='ASC']
+   * @returns {Promise<{ rows: Array<import('sequelize').Model>, count: number, page: number, limit: number, totalPages: number }>}
+   */
   async findAll(filters = {}) {
-    const where = {
-      deleted_at: null,
-    };
+    const page = Math.max(1, Number.parseInt(filters.page ?? 1, 10) || 1);
+    const limit = Math.min(50,
+      Math.max(1, Number.parseInt(filters.limit ?? 10, 10) || 10)
+    );
+    const offset = (page - 1) * limit;
 
-    if (filters.season_id) {
-      where.season_id = filters.season_id;
+    const where = {};
+
+    if (filters.season_id !== undefined && filters.season_id !== null && filters.season_id !== '') {
+      where.season_id = Number.parseInt(filters.season_id, 10);
     }
 
     if (filters.stage_type) {
       where.stage_type = filters.stage_type;
     }
 
-    if (filters.starting_port) {
-      where.starting_port_id = filters.starting_port;
+    if (filters.starting_port !== undefined && filters.starting_port !== null && filters.starting_port !== '') {
+      where.starting_port_id = Number.parseInt(filters.starting_port, 10);
     }
 
-    if (filters.finishing_port) {
-      where.finishing_port_id = filters.finishing_port;
+    if (filters.finishing_port !== undefined && filters.finishing_port !== null && filters.finishing_port !== '') {
+      where.finishing_port_id = Number.parseInt(filters.finishing_port, 10);
     }
 
-    if (filters.search) {
+    if (filters.search && String(filters.search).trim() !== '') {
       where.stage_name = {
-        [Op.like]: `%${filters.search}%`,
+        [Op.like]: `%${escapeLikePattern(filters.search)}%`,
       };
     }
 
-    return VStage.findAll({
+    const sortBy = ALLOWED_STAGE_SORT_FIELDS.has(filters.sortBy)
+      ? filters.sortBy : 'scheduled_at';
+    const sortOrder =
+      String(filters.sortOrder ?? 'ASC').toUpperCase() === 'DESC' ? 'DESC' : 'ASC';
+
+    const order = [[sortBy, sortOrder]];
+    if (sortBy !== 'stage_id') {
+      order.push(['stage_id', 'ASC']);
+    }
+
+    const { count, rows } = await VStage.findAndCountAll({
       where,
-      order: [
-        ['scheduled_at', 'ASC'],
-        ['stage_id', 'ASC'],
-      ],
+      order,
+      limit,
+      offset,
     });
+
+    return {
+      rows,
+      count,
+      page,
+      limit,
+      totalPages: Math.ceil(count / limit) || 1,
+    };
   }
 
   async findById(stageId) {
     return VStage.findOne({
-      where: {
-        stage_id: stageId,
-        deleted_at: null,
-      },
+      where: { stage_id: stageId },
     });
   }
 
@@ -104,8 +150,7 @@ export class StageService {
 
     if (LOCKED_SEASON_STATUSES.has(season.status)) {
       throw new AppError(
-        `Cannot modify stages for a ${season.status.toLowerCase()} season`,
-        409
+        `Cannot modify stages for a ${season.status.toLowerCase()} season`, 409
       );
     }
 

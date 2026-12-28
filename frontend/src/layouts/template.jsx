@@ -1,108 +1,96 @@
-import { useState } from 'react';
-import { NavLink, useLocation } from 'react-router';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router';
 import {
-  TrophyIcon,
   MapIcon,
   CalendarDaysIcon,
   UsersIcon,
   MapPinIcon,
   ShieldCheckIcon,
+  ClipboardIcon,
 } from '@heroicons/react/24/outline';
 import '../assets/css/template.css';
-import { AppLogo } from '../components/ui/app-logo';
 import { MenuContainer } from '../components/ui/menu';
-import { LanguageSwitcher } from '../components/ui/language';
-
+import { CustomNavbar } from './header';
+import { ChatWidget } from '../components/ui/chat-widget';
 
 const iconProps = {
-    style: { width: '1.125rem', height: '1.125rem' },
-    strokeWidth: 1.75,
-    'aria-hidden': true,
+  style: { width: '1.125rem', height: '1.125rem' },
+  strokeWidth: 1.75,
+  'aria-hidden': true,
 };
 
 const MENU_SECTIONS = [
-    {
-      label: 'Championship',
-      items: [
-          { to: '/standings', label: 'Standings', icon: <TrophyIcon {...iconProps} /> },
-          { to: '/stages', label: 'Stages & Courses', icon: <MapIcon {...iconProps} /> },
-          { to: '/seasons', label: 'Seasons', icon: <CalendarDaysIcon {...iconProps} /> },
-          { to: '/rules', label: 'Points & Rules', icon: <ShieldCheckIcon {...iconProps} /> },
-      ],
-    },
-    {
-      label: 'Fleet & Logistics',
-      items: [
-          { to: '/ports', label: 'Ports & Distances', icon: <MapPinIcon {...iconProps} /> },
-          { to: '/crews', label: 'Crews & Sponsors', icon: <UsersIcon {...iconProps} /> },
-      ],
-    },
+  {
+    label: 'Championship',
+    items: [
+      { to: '/statistics', label: 'Statistics', icon: <ClipboardIcon {...iconProps} /> },
+      { to: '/stages', label: 'Stages & Courses', icon: <MapIcon {...iconProps} /> },
+      { to: '/seasons', label: 'Seasons', icon: <CalendarDaysIcon {...iconProps} /> },
+      { to: '/rules', label: 'Points & Rules', icon: <ShieldCheckIcon {...iconProps} /> },
+    ],
+  },
+  {
+    label: 'Fleet & Logistics',
+    items: [
+      { to: '/crews', label: 'Crews & Sponsors', icon: <UsersIcon {...iconProps} /> },
+      { to: '/ports', label: 'Ports & Distances', icon: <MapPinIcon {...iconProps} /> },
+    ],
+  },
 ];
 
 export function Template({ children }) {
-    const [sidebarOpen, setSidebarOpen] = useState(false);
-    const [lang, setLang] = useState('en');
-    const { pathname } = useLocation();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [lang, setLang] = useState('en');
+  const { pathname } = useLocation();
 
-    const isHomePage = pathname === '/';
+  const isHomePage = pathname === '/';
+  const closeSidebar = () => setSidebarOpen(false);
 
-    const closeSidebar = () => setSidebarOpen(false);
+  // Close mobile drawer when route changes
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [pathname]);
+
+  // Lock background scroll while mobile drawer is open
+  useEffect(() => {
+    if (!sidebarOpen) return;
+
+    document.body.classList.add('rf-scroll-locked');
+    return () => {
+      document.body.classList.remove('rf-scroll-locked');
+    };
+  }, [sidebarOpen]);
 
   return (
     <div className="rf-shell">
-      {/* Sticky Glassmorphic Header */}
-      <header className="rf-navbar">
-        <nav
-          className="is-flex is-align-items-center is-justify-content-space-between"
-          style={{ minHeight: '3.5rem', width: '100%' }}
-          role="navigation"
-          aria-label="main navigation"
-        >
-          {/* Left: Mobile Sandwich + Brand Logo */}
-          <div className="is-flex is-align-items-center" style={{ gap: '0.5rem' }}>
-            <button
-              type="button"
-              aria-label="Toggle navigation menu"
-              aria-expanded={sidebarOpen}
-              onClick={() => setSidebarOpen((prev) => !prev)}
-              className={`navbar-burger is-hidden-desktop ml-0 ${sidebarOpen ? 'is-active' : ''}`}
-              style={{ borderRadius: '8px' }}
-            >
-              <span aria-hidden="true" />
-              <span aria-hidden="true" />
-              <span aria-hidden="true" />
-              <span aria-hidden="true" />
-            </button>
+      {/* Fixed Glassmorphic Header */}
+      <CustomNavbar
+        sidebarOpen={sidebarOpen}
+        onOpenSidebar={setSidebarOpen}
+        onCloseSidebar={closeSidebar}
+        lang={lang}
+        onLang={setLang}
+      />
 
-            <NavLink
-              to="/"
-              onClick={closeSidebar}
-              className="is-flex is-align-items-center px-2 py-1"
-              style={{ textDecoration: 'none' }}
-            >
-              <AppLogo />
-            </NavLink>
-          </div>
-
-          {/* Right: Language Switcher */}
-          <div className="is-flex is-align-items-center pr-2">
-            <LanguageSwitcher lang={lang} onChange={setLang} />
-          </div>
-        </nav>
-      </header>
-
-      {/* Mobile Collapsible Navigation Drawer */}
+      {/* Mobile Collapsible Navigation Drawer + Backdrop */}
       {sidebarOpen && (
-        <div className="rf-mobile-drawer is-hidden-desktop">
-          {MENU_SECTIONS.map((section) => (
-            <MenuContainer
-              key={section.label}
-              label={section.label}
-              items={section.items}
-              onItemClick={closeSidebar}
-            />
-          ))}
-        </div>
+        <>
+          <div
+            className="rf-mobile-backdrop is-hidden-desktop"
+            onClick={closeSidebar}
+            aria-hidden="true"
+          />
+          <div className="rf-mobile-drawer is-hidden-desktop">
+            {MENU_SECTIONS.map((section) => (
+              <MenuContainer
+                key={section.label}
+                label={section.label}
+                items={section.items}
+                onItemClick={closeSidebar}
+              />
+            ))}
+          </div>
+        </>
       )}
 
       {/* Main Workspace: Fixed-Width Desktop Sidebar + Fluid Content */}
@@ -134,6 +122,8 @@ export function Template({ children }) {
           </div>
         </footer>
       )}
+
+      <ChatWidget />
     </div>
   );
 }

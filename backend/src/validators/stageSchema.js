@@ -33,10 +33,10 @@ function scheduledAtSchema({ required = true } = {}) {
     .typeError('Schedule date and time must be a valid date')
     .test(
       'more-than-two-days',
-      'Schedule date and time must be more than 2 days after today',
+      'Schedule date and time must be more than 1 days after today',
       (value) => {
         if (!value) return !required;
-        return value > addDays(new Date(), 2);
+        return value > addDays(new Date(), 1);
       }
     );
 
@@ -62,6 +62,31 @@ export const stageListQuerySchema = yup.object({
     .trim()
     .max(50, 'Search text must be at most 50 characters')
     .optional(),
+  page: yup
+    .number()
+    .typeError('Page must be a number')
+    .integer('Page must be an integer')
+    .min(1, 'Page must be at least 1')
+    .default(1),
+  limit: yup
+    .number()
+    .typeError('Limit must be a number')
+    .integer('Limit must be an integer')
+    .min(1, 'Limit must be at least 1')
+    .max(50, 'Limit must be at most 50')
+    .default(10),
+  sortBy: yup
+    .string()
+    .oneOf(
+      ['scheduled_at', 'stage_name', 'stage_type', 'distance_nm', 'stage_id'],
+      'Invalid sort field'
+    )
+    .default('scheduled_at'),
+  sortOrder: yup
+    .string()
+    .oneOf(['ASC', 'DESC', 'asc', 'desc'], 'Sort order must be ASC or DESC')
+    .transform((val) => (val ? val.toUpperCase() : 'ASC'))
+    .default('ASC'),
 });
 
 export const createStageSchema = yup.object({

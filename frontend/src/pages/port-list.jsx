@@ -5,66 +5,57 @@ import { InfoModal } from '../components/ui/info-modal';
 import DataTable from '../components/table/data-table';
 import PortDistanceCard from '../components/card/port-distance-card';
 import { usePorts } from '../hooks/use-ports';
+import { ErrorMessage } from '../components/ui/error';
+import { TabTitle } from '../components/table/table-title';
 
 export function PortList() {
   const { ports, loading, error } = usePorts();
   const [selectedPort, setSelectedPort] = useState(null);
 
-  const columns = useMemo(
-    () => [
-      {
-        key: 'port_id',
-        label: '#',
-        width: '4.5rem',
-        render: (port) => (
-          <span className="has-text-weight-semibold has-text-dark">{port.port_id}</span>
+  const columns = useMemo(() => [
+    {
+      key: 'port_id', label: '#', width: '4.5rem',
+      render: (port) => (
+        <span className="has-text-weight-semibold has-text-dark">{port.port_id}</span>
+      ),
+    },
+    {
+      key: 'preview', label: 'Preview', width: '6rem',
+      render: (port) =>
+        port.image_url ? (
+          <figure className="image is-48x48 m-0">
+            <img
+              src={port.image_url}
+              alt={port.port_name}
+              style={{ objectFit: 'cover', borderRadius: '6px' }}
+            />
+          </figure>
+        ) : (
+          <span className="tag is-light is-size-7">No image</span>
         ),
-      },
-      {
-        key: 'preview',
-        label: 'Preview',
-        width: '6rem',
-        render: (port) =>
-          port.image_url ? (
-            <figure className="image is-48x48 m-0">
-              <img
-                src={port.image_url}
-                alt={port.port_name}
-                style={{ objectFit: 'cover', borderRadius: '6px' }}
-              />
-            </figure>
-          ) : (
-            <span className="tag is-light is-size-7">No image</span>
-          ),
-      },
-      {
-        key: 'port_name',
-        label: 'Port / Pier Name',
-        render: (port) => (
-          <span className="has-text-weight-semibold has-text-link-dark">
-            {port.port_name}
-          </span>
-        ),
-      },
-      {
-        key: 'actions',
-        label: 'Details',
-        align: 'right',
-        width: '8.5rem',
-        render: (port) => (
-          <Button
-            variant="secondary"
-            size="is-small"
-            icon={EyeIcon}
-            onClick={() => setSelectedPort(port)}
-          >
-            View
-          </Button>
-        ),
-      },
-    ],
-    []
-  );
+    },
+    {
+      key: 'port_name', label: 'Port / Pier Name',
+      render: (port) => (
+        <span className="has-text-weight-semibold has-text-link-dark">
+          {port.port_name}
+        </span>
+      ),
+    },
+    {
+      key: 'actions', label: 'Details', align: 'right', width: '8.5rem',
+      render: (port) => (
+        <Button
+          variant="secondary"
+          size="is-small"
+          icon={EyeIcon}
+          onClick={() => setSelectedPort(port)}
+        >
+          View
+        </Button>
+      ),
+    },
+  ], []);
 
   const modalDetails = useMemo(() => {
     if (!selectedPort) return [];
@@ -77,21 +68,13 @@ export function PortList() {
   return (
     <section className="section py-5 px-0">
       <div className="container">
-        <div className="mb-5">
-          <span className="tag is-info is-rounded has-text-link has-text-weight-semibold mb-2">
-            Course & Waypoints
-          </span>
-          <h1 className="title is-3 has-text-link-dark mb-1">Ports & Piers</h1>
-          <p className="has-text-info-dark">
-            Registered start and finish docks along the course, with live leg distance lookups.
-          </p>
-        </div>
+        <TabTitle
+         badgeText='Course & Waypoints'
+         title='Ports & Piers' 
+         subtitle='Registered start and finish docks along the course, with live leg distance lookups.'
+        />
 
-        {error && (
-          <div className="notification is-danger is-light mb-4">
-            {error}
-          </div>
-        )}
+        {error && <ErrorMessage text={error} />}
 
         <div className="box has-background-info has-text-dark p-2 mb-5">
           <DataTable

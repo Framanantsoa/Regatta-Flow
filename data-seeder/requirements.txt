@@ -1,0 +1,4 @@
+packaging==26.4
+python-dateutil==4.0.0
+python-dotenv==1.2.4
+typing_extensions==4.16.0

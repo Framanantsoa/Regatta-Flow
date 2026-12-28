@@ -1,12 +1,135 @@
 .rf-hero-sea {
-  background: linear-gradient(135deg, #071e36 0%, #0369a1 60%, #06b6d4 100%);
-  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, #061526 0%, #0b2640 50%, #0f3654 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.rf-hero-img {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+/* Soft radial glow + faint nautical coordinate grid */
+.rf-hero-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: 
+    radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.18), transparent 60%),
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+}
+
+.rf-hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 46rem !important;
+}
+
+/* Pill Badge */
+.rf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.38rem 0.95rem;
+  border-radius: 9999px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #bae6fd;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  backdrop-filter: blur(8px);
+}
+
+.rf-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #38bdf8;
+  box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7);
+  animation: rfPulse 2.2s infinite;
+}
+
+@keyframes rfPulse {
+  0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7); }
+  70% { box-shadow: 0 0 0 7px rgba(56, 189, 248, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+}
+
+/* Fluid Typography */
+.rf-hero-title {
+  font-size: clamp(1.75rem, 4.8vw, 3.5rem) !important;
+  line-height: 1.14 !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.025em;
+}
+
+.rf-gradient-text {
+  background: linear-gradient(90deg, #7dd3fc 0%, #e0f2fe 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.rf-hero-subtitle {
+  font-size: clamp(0.92rem, 1.8vw, 1.15rem) !important;
+  line-height: 1.65 !important;
+  color: rgba(226, 232, 240, 0.82) !important;
+  max-width: 36rem;
+}
+
+/* Buttons */
+.rf-hero-buttons {
+  gap: 0.75rem;
+}
+
+/* Minimalist Footer Strip */
+.rf-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.rf-meta-dot {
+  color: rgba(56, 189, 248, 0.5);
+}
+
+/* Mobile Refinements (< 768px) */
+@media screen and (max-width: 768px) {
+  .rf-badge {
+    font-size: 0.7rem;
+    padding: 0.32rem 0.75rem;
+  }
+
+  .rf-hero-buttons {
+    flex-direction: column;
+    width: 100%;
+    max-width: 20rem;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .rf-hero-buttons .button {
+    width: 100%;
+    font-size: 0.9rem;
+    margin-right: 0 !important;
+  }
+
+  .rf-hero-meta {
+    font-size: 0.72rem;
+    gap: 0.45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-pulse-dot {
+    animation: none;
+  }
 }

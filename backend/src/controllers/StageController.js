@@ -13,6 +13,7 @@ export class StageController extends ApiController
   async index(req, res) {
     const filters = await this.parse(stageListQuerySchema, req.query);
     const stages = await stageService.findAll(filters);
+    
     return this.ok(res, stages, 'Stages retrieved successfully');
   }
 

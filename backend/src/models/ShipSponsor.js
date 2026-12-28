@@ -20,6 +20,10 @@ export default function defineShipSponsor(sequelize) {
         type: DataTypes.INTEGER,
         allowNull: true,
       },
+      season_id: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },
       spent_money: {
         type: DataTypes.DECIMAL(18, 2),
         allowNull: true,

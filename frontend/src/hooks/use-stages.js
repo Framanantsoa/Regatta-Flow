@@ -6,6 +6,13 @@ const api = axios.create({
   withCredentials: true,
 });
 
+const INITIAL_META = {
+  page: 1,
+  limit: 10,
+  count: 0,
+  totalPages: 1,
+};
+
 function extractErrorMessage(err, fallback = 'Something went wrong') {
   return err?.response?.data?.message || err?.message || fallback;
 }
@@ -18,9 +25,13 @@ function extractFieldErrors(err) {
 export function useStages(initialFilters = null) {
   const [stages, setStages] = useState([]);
   const [stage, setStage] = useState(null);
+  const [standings, setStandings] = useState([]);
+  const [meta, setMeta] = useState(INITIAL_META);
   const [loading, setLoading] = useState(false);
+  const [standingsLoading, setStandingsLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [standingsError, setStandingsError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
 
   // 1. GET /api/stages
@@ -29,8 +40,27 @@ export function useStages(initialFilters = null) {
     setError('');
     try {
       const response = await api.get('/api/stages', { params });
-      const list = response.data?.data ?? response.data ?? [];
-      setStages(Array.isArray(list) ? list : []);
+      const payload = response.data?.data ?? response.data;
+
+      if (payload && Array.isArray(payload.rows)) {
+        setStages(payload.rows);
+        setMeta({
+          page: payload.page ?? 1,
+          limit: payload.limit ?? 10,
+          count: payload.count ?? payload.rows.length,
+          totalPages: payload.totalPages ?? 1,
+        });
+        return payload;
+      }
+
+      const list = Array.isArray(payload) ? payload : [];
+      setStages(list);
+      setMeta({
+        page: 1,
+        limit: list.length || 10,
+        count: list.length,
+        totalPages: 1,
+      });
       return list;
     } catch (err) {
       const message = extractErrorMessage(err, 'Failed to load stages');
@@ -59,7 +89,35 @@ export function useStages(initialFilters = null) {
     }
   }, []);
 
-  // 3. POST /api/stages
+  // 3. GET /api/rankings?stage_id=...
+  const fetchStageStandings = useCallback(async (stageId) => {
+    if (!stageId) {
+      setStandings([]);
+      return [];
+    }
+    setStandingsLoading(true);
+    setStandingsError('');
+    try {
+      const response = await api.get('/api/rankings', {
+        params: { stage_id: stageId },
+      });
+      const list = Array.isArray(response.data?.data)
+        ? response.data.data
+        : Array.isArray(response.data)
+          ? response.data
+          : [];
+      setStandings(list);
+      return list;
+    } catch (err) {
+      const message = extractErrorMessage(err, 'Failed to load stage standings');
+      setStandingsError(message);
+      throw err;
+    } finally {
+      setStandingsLoading(false);
+    }
+  }, []);
+
+  // 4. POST /api/stages
   const createStage = useCallback(async (payload) => {
     setSubmitting(true);
     setError('');
@@ -68,6 +126,10 @@ export function useStages(initialFilters = null) {
       const response = await api.post('/api/stages', payload);
       const created = response.data?.data ?? response.data;
       setStages((prev) => [...prev, created]);
+      setMeta((prev) => ({
+        ...prev,
+        count: prev.count + 1,
+      }));
       return created;
     } catch (err) {
       setError(extractErrorMessage(err, 'Failed to create stage'));
@@ -78,7 +140,7 @@ export function useStages(initialFilters = null) {
     }
   }, []);
 
-  // 4. PUT /api/stages/:id
+  // 5. PUT /api/stages/:id
   const updateStage = useCallback(async (id, payload) => {
     setSubmitting(true);
     setError('');
@@ -100,7 +162,7 @@ export function useStages(initialFilters = null) {
     }
   }, []);
 
-  // 5. DELETE /api/stages/:id (soft delete)
+  // 6. DELETE /api/stages/:id (soft delete)
   const deleteStage = useCallback(async (id) => {
     setSubmitting(true);
     setError('');
@@ -108,6 +170,10 @@ export function useStages(initialFilters = null) {
       await api.delete(`/api/stages/${id}`);
       setStages((prev) => prev.filter((item) => item.stage_id !== Number(id)));
       setStage((prev) => (prev?.stage_id === Number(id) ? null : prev));
+      setMeta((prev) => ({
+        ...prev,
+        count: Math.max(0, prev.count - 1),
+      }));
       return true;
     } catch (err) {
       setError(extractErrorMessage(err, 'Failed to delete stage'));
@@ -126,12 +192,17 @@ export function useStages(initialFilters = null) {
   return {
     stages,
     stage,
+    standings,
+    meta,
     loading,
+    standingsLoading,
     submitting,
     error,
+    standingsError,
     fieldErrors,
     fetchStages,
     fetchStageById,
+    fetchStageStandings,
     createStage,
     updateStage,
     deleteStage,

@@ -46,10 +46,8 @@ INSERT INTO port_distances (port_a_id, port_b_id, distance_nm) VALUES
 (4, 5, 2.81), -- Ivondro <-> Manambato (5.20 km)
 (4, 6, 2.16); -- Ivondro <-> Akanin'ny Nofy (4.00 km)
 
-INSERT INTO seasons (season_name, season_year, start_date, end_date, status)
-VALUES
-  ('2025 Spring Regatta', 2025, '2025-02-03', '2025-02-16', 'ARCHIVED'),
-  ('2025 Autumn Championship', 2025, '2025-11-14', '2025-11-26', 'COMPLETED'),
-  ('2026 Early Regatta', 2026, '2026-05-04', '2026-05-18', 'COMPLETED'),
-  ('2026 Championship Season', 2026, '2026-11-30', '2026-12-14', 'ACTIVE'),
-  ('2027 Championship Season', 2027, '2027-03-01', '2027-03-11', 'UPCOMING');
+
+-- INSERT INTO seasons (season_name, season_year, start_date, end_date, status)
+-- VALUES
+--   ('2026 Championship Season', 2026, '2026-12-15', '2026-12-27', 'ACTIVE'),
+--   ('2027 Championship Season', 2027, '2027-03-01', '2027-03-13', 'UPCOMING');

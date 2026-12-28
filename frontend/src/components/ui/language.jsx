@@ -1,23 +1,34 @@
-export function LanguageSwitcher({ lang = 'en', onChange }) {
-  const languages = [
-    { code: 'en', label: 'EN', disabled: false },
-    { code: 'fr', label: 'FR', disabled: true },
-  ];
+export function LanguageSwitcher({
+  lang = "en",
+  onChange,
+  frDisabled = true,
+}) {
+  const handleClick = () => {
+    if (frDisabled) return;
+    onChange?.(lang === "en" ? "fr" : "en");
+  };
 
   return (
-    <div className="rf-lang-switcher" role="group" aria-label="Language switcher">
-      {languages.map(({ code, label, disabled }) => (
-        <button
-          key={code}
-          type="button"
-          disabled={disabled}
-          onClick={() => !disabled && onChange?.(code)}
-          className={`rf-lang-btn ${lang === code ? 'is-active' : ''}`}
-          title={disabled ? 'French coming soon' : undefined}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
+    <button
+      type="button"
+      onClick={handleClick}
+      aria-label="Language: English"
+      title="English"
+      className="has-text-link"
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "0.4rem 0.65rem",
+        borderRadius: "0.5rem",
+        border: "1.5px solid #38bdf8",
+        fontSize: "0.9rem",
+        fontWeight: 700,
+        letterSpacing: "0.05em",
+        cursor: "pointer",
+      }}
+    >
+      {lang.toUpperCase()}
+    </button>
   );
 }

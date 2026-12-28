@@ -14,6 +14,9 @@ export default function defineVRanking(sequelize) {
       stage_id: {
         type: DataTypes.INTEGER,
       },
+      season_id: {
+        type: DataTypes.INTEGER,
+      },
       ship_id: {
         type: DataTypes.INTEGER,
       },

@@ -18,7 +18,6 @@ export default function defineShip(sequelize) {
       },
       ship_size: {
         type: DataTypes.DECIMAL(15, 2),
-        allowNull: false,
       },
       category_id: {
         type: DataTypes.INTEGER,

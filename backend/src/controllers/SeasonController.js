@@ -1,5 +1,10 @@
 import seasonService from '../services/SeasonService.js';
 import { ApiController } from './ApiController.js';
+import {
+    createSeasonSchema,
+    seasonIdParamSchema,
+    updateSeasonSchema,
+} from '../validators/seasonSchema.js';
 
 export class SeasonController extends ApiController 
 {
@@ -32,12 +37,26 @@ export class SeasonController extends ApiController
      */
     async findById(req, res) {
         const seasonId = Number.parseInt(req.params.id, 10);
-
         const season = await seasonService.findById(seasonId, {
             includeStages: req.query.includeStages === 'true',
         });
 
         return this.ok(res, season, 'Season retrieved successfully');
+    }
+
+    async store(req, res) {
+        const payload = await this.parse(createSeasonSchema, req.body);
+        const season = await seasonService.create(payload);
+
+        return this.ok(res, season, 'Season created successfully');
+    }
+
+    async update(req, res) {
+        const { id } = await this.parse(seasonIdParamSchema, req.params);
+        const payload = await this.parse(updateSeasonSchema, req.body);
+        const season = await seasonService.update(id, payload);
+
+        return this.ok(res, season, 'Season updated successfully');
     }
 }
 

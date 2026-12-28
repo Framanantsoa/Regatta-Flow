@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
-import { ArrowLeftIcon, CheckIcon } from '@heroicons/react/24/outline';
-import { Button } from '../../components/ui/button';
-import { SelectInput, TextInput } from '../../components/form/form-fields';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
+import { CheckIcon } from '@heroicons/react/24/outline';
+import { BackButton, Button } from '../../components/ui/button';
 import { useStages } from '../../hooks/use-stages';
 import { useSeasons } from '../../hooks/use-seasons';
 import { usePorts } from '../../hooks/use-ports';
@@ -11,6 +10,9 @@ import {
   getBrowserTimezoneOffset,
   toDatetimeLocalValue,
 } from '../../utils/stageDate';
+import { ErrorMessage } from '../../components/ui/error';
+import FormSelect from '../../components/form/form-select';
+import FormInput from '../../components/form/form-input';
 
 const INITIAL_FORM = {
   stage_name: '',
@@ -31,6 +33,17 @@ export function StageForm() {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const rawFrom = location.state?.from;
+  const listFrom =
+    typeof rawFrom === 'string' && rawFrom.startsWith('/stages')
+      ? rawFrom
+      : '/stages';
+
+  const backTarget = isEdit ? `/stages/${id}` : '/stages';
+  const navState =
+    isEdit && listFrom !== '/stages' ? { from: listFrom } : undefined;
 
   const {
     stage,
@@ -92,17 +105,18 @@ export function StageForm() {
       season_id: Number(form.season_id),
     };
 
+    const detailState =
+      listFrom !== '/stages' ? { state: { from: listFrom } } : undefined;
+
     try {
       if (isEdit) {
         await updateStage(id, payload);
-        navigate(`/stages/${id}`);
+        navigate(`/stages/${id}`, detailState);
       } else {
         const created = await createStage(payload);
-        navigate(`/stages/${created.stage_id}`);
+        navigate(`/stages/${created.stage_id}`, detailState);
       }
-    } catch {
-      // Server error and fieldErrors are populated in useStages
-    }
+    } catch { }
   };
 
   const seasonOptions = seasons.map((s) => ({
@@ -120,14 +134,11 @@ export function StageForm() {
       <div className="container">
         <div className="columns is-centered">
           <div className="column is-11-tablet is-10-desktop is-9-widescreen">
-            <div className="mb-4">
-              <Link to="/stages" className="button is-light is-small">
-                <span className="icon is-small">
-                  <ArrowLeftIcon />
-                </span>
-                <span>Back to Stages</span>
-              </Link>
-            </div>
+            <BackButton
+              to={backTarget}
+              state={navState}
+              backLabel={isEdit ? 'Back to Stage Details' : 'Back to Stages'}
+            />
 
             <div className="mb-5">
               <span className="tag is-info is-light is-rounded has-text-weight-semibold mb-2">
@@ -142,110 +153,121 @@ export function StageForm() {
             </div>
 
             {(error || localError) && (
-              <div className="notification is-danger is-light mb-4">
-                {localError || error}
-              </div>
+              <ErrorMessage text={localError || error} />
             )}
 
             <form onSubmit={handleSubmit} className="box has-background-white">
-          <TextInput
-            id="stage_name"
-            name="stage_name"
-            label="Stage Name"
-            placeholder="Opening Heat #1"
-            value={form.stage_name}
-            onChange={handleChange}
-            error={fieldErrors.stage_name}
-            required
-          />
+              <div className="columns is-multiline">
+                <div className="column is-two-thirds-tablet">
+                  <FormInput
+                    id="stage_name"
+                    name="stage_name"
+                    label="Stage Name"
+                    placeholder="Opening Heat"
+                    value={form.stage_name}
+                    onChange={handleChange}
+                    error={fieldErrors.stage_name}
+                    disabled={submitting}
+                    required
+                  />
+                </div>
 
-          <div className="columns">
-            <div className="column is-half">
-              <SelectInput
-                id="season_id"
-                name="season_id"
-                label="Season"
-                placeholder="Select a season"
-                value={form.season_id}
-                onChange={handleChange}
-                options={seasonOptions}
-                error={fieldErrors.season_id}
-                required
-              />
-            </div>
+                <div className="column is-one-third-tablet">
+                  <FormInput
+                    id="scheduled_at"
+                    name="scheduled_at"
+                    label="Scheduled Date & Time"
+                    type="datetime-local"
+                    value={form.scheduled_at}
+                    onChange={handleChange}
+                    error={fieldErrors.scheduled_at}
+                    disabled={submitting}
+                    required
+                  />
+                </div>
+              </div>
 
-            <div className="column is-half">
-              <SelectInput
-                id="stage_type"
-                name="stage_type"
-                label="Stage Type"
-                value={form.stage_type}
-                onChange={handleChange}
-                options={STAGE_TYPE_OPTIONS}
-                error={fieldErrors.stage_type}
-              />
-            </div>
-          </div>
+              <div className="columns">
+                <div className="column is-half">
+                  <FormSelect
+                    id="season_id"
+                    name="season_id"
+                    label="Season"
+                    placeholder="Select a season"
+                    value={String(form.season_id ?? '')}
+                    onChange={handleChange}
+                    options={seasonOptions}
+                    error={fieldErrors.season_id}
+                    disabled={submitting}
+                    required
+                  />
+                </div>
 
-           <TextInput
-                id="scheduled_at"
-                name="scheduled_at"
-                label="Scheduled Date & Time"
-                type="datetime-local"
-                value={form.scheduled_at}
-                onChange={handleChange}
-                error={fieldErrors.scheduled_at}
-                required
-                />
+                <div className="column is-half">
+                  <FormSelect
+                    id="stage_type"
+                    name="stage_type"
+                    label="Stage Type"
+                    value={form.stage_type}
+                    onChange={handleChange}
+                    options={STAGE_TYPE_OPTIONS}
+                    disabled={submitting}
+                    error={fieldErrors.stage_type}
+                    required
+                  />
+                </div>
+              </div>
 
-          <div className="columns">
-            <div className="column is-half">
-              <SelectInput
-                id="starting_port"
-                name="starting_port"
-                label="Starting Port"
-                placeholder="Select starting port"
-                value={form.starting_port}
-                onChange={handleChange}
-                options={portOptions}
-                error={fieldErrors.starting_port}
-                required
-              />
-            </div>
+              <div className="columns">
+                <div className="column is-half">
+                  <FormSelect
+                    id="starting_port"
+                    name="starting_port"
+                    label="Starting Port"
+                    placeholder="Select starting port"
+                    value={form.starting_port}
+                    onChange={handleChange}
+                    options={portOptions}
+                    error={fieldErrors.starting_port}
+                    disabled={submitting}
+                    required
+                  />
+                </div>
 
-            <div className="column is-half">
-              <SelectInput
-                id="finishing_port"
-                name="finishing_port"
-                label="Finishing Port"
-                placeholder="Select finishing port"
-                value={form.finishing_port}
-                onChange={handleChange}
-                options={portOptions}
-                error={fieldErrors.finishing_port}
-                required
-              />
-            </div>
-          </div>
+                <div className="column is-half">
+                  <FormSelect
+                    id="finishing_port"
+                    name="finishing_port"
+                    label="Finishing Port"
+                    placeholder="Select finishing port"
+                    value={form.finishing_port}
+                    onChange={handleChange}
+                    options={portOptions}
+                    error={fieldErrors.finishing_port}
+                    disabled={submitting}
+                    required
+                  />
+                </div>
+              </div>
 
-          <div className="field is-grouped is-justify-content-flex-end mt-5">
-            <div className="control">
-              <Link to="/stages" className="button is-light">
-                Cancel
-              </Link>
-            </div>
-            <div className="control">
-              <Button
-                type="submit"
-                variant="primary"
-                icon={CheckIcon}
-                loading={submitting}
-              >
-                {isEdit ? 'Save Changes' : 'Create Stage'}
-              </Button>
-            </div>
-          </div>
-        </form>
+              <div className="field is-grouped is-justify-content-flex-end mt-5">
+                <div className="control">
+                  <Link to={backTarget} state={navState} className="button is-light">
+                    Cancel
+                  </Link>
+                </div>
+                <div className="control">
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    icon={CheckIcon}
+                    loading={submitting}
+                  >
+                    {isEdit ? 'Save Changes' : 'Create Stage'}
+                  </Button>
+                </div>
+              </div>
+            </form>
           </div>
         </div>
       </div>

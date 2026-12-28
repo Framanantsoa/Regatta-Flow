@@ -4,9 +4,9 @@ import { AppError } from '../utils/apiResponse.js';
 
 /**
  * @typedef {object} PortDistanceResult
- * @property {object} portA - Full record for the first requested port
- * @property {object} portB - Full record for the second requested port
- * @property {number | null} distance - Distance in nautical miles (NM), or null if no pair exists
+ * @property {object} portA
+ * @property {object} portB
+ * @property {number | null} distance - Distance in nautical miles (NM)
  */
 
 export class PortService 
@@ -68,17 +68,7 @@ export class PortService
          pairRecord && pairRecord.distance_nm !== null && pairRecord.distance_nm !== undefined
             ? Number(pairRecord.distance_nm) : null;
 
-        return {
-            portA: {
-                port_id: rawPortA.port_id,
-                port_name: rawPortA.port_name,
-            },
-            portB: {
-                port_id: rawPortB.port_id,
-                port_name: rawPortB.port_name,
-            },
-            distance,
-        };
+        return { distance };
     }
 }
 

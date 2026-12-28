@@ -1,3 +1,4 @@
+import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 import { Link } from 'react-router';
 
 const VARIANT_CLASSES = {
@@ -32,16 +33,20 @@ export function Button({
   colorClass,
   size = '',
   icon: Icon,
+  loading = false,
+  disabled = false,
   className = '',
   children,
   ...rest
 }) {
     const resolvedColors = colorClass ?? VARIANT_CLASSES[variant] ?? VARIANT_CLASSES.primary;
+    const isDisabled = Boolean(loading || disabled);
 
     const classes = [
         'button',
         resolvedColors,
         size,
+        loading ? 'is-loading' : '',
         'has-text-weight-semibold',
         'mb-0',
         'px-4',
@@ -64,11 +69,41 @@ export function Button({
 
     if (to) {
         return (
-            <Link to={to} className={classes} {...rest}>{content}</Link>
+            <Link
+                to={to}
+                className={classes}
+                aria-disabled={isDisabled || undefined}
+                {...rest}
+            >
+                {content}
+            </Link>
         );
     }
 
     return (
-        <button type={type} className={classes} {...rest}>{content}</button>
+        <button
+            type={type}
+            className={classes}
+            disabled={isDisabled}
+            {...rest}
+        >
+            {content}
+        </button>
+    );
+}
+
+
+export function BackButton({ 
+    backLabel = 'Back', to = "/", state
+}) {
+    return (
+        <div className="mb-4">
+          <Link to={to} state={state} className="button is-light is-small">
+            <span className="icon is-small">
+              <ArrowLeftIcon />
+            </span>
+            <span>{backLabel}</span>
+          </Link>
+        </div>
     );
 }

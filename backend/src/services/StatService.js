@@ -14,16 +14,71 @@ function parseSeasonId(seasonId) {
    return numericId;
 }
 
-function normalizeProcedureRows(rows, keyField) {
-   if (!Array.isArray(rows)) return [];
-   return rows.flatMap((entry) => {
-      if (!entry || typeof entry !== 'object') return [];
-      if (keyField in entry) return [entry];
-      return Object.values(entry).filter(
-         (value) => value && typeof value === 'object' && keyField in value
-      );
-   });
-}
+const ACTUAL_SUMMARY_SQL = `
+   SELECT
+      COALESCE(s.stages_completed, 0) AS stagesCompleted,
+      COALESCE(leader.ship_name, '') AS topBoat,
+      COALESCE(ROUND(r_stats.avg_points, 1), 0) AS avgPoints
+   FROM (SELECT :seasonId AS season_id) base
+   LEFT JOIN (
+      SELECT
+         vr.season_id,
+         COUNT(DISTINCT vr.stage_id) AS stages_completed
+      FROM v_rankings vr
+      WHERE vr.season_id = :seasonId
+      GROUP BY vr.season_id
+   ) s ON s.season_id = base.season_id
+   LEFT JOIN (
+      SELECT
+         vr.season_id,
+         AVG(vr.point_value) AS avg_points
+      FROM v_rankings vr
+      WHERE vr.season_id = :seasonId
+      GROUP BY vr.season_id
+   ) r_stats ON r_stats.season_id = base.season_id
+   LEFT JOIN (
+      SELECT
+         vr.season_id,
+         sh.ship_name,
+         SUM(vr.point_value) AS total_points
+      FROM v_rankings vr
+      JOIN ships sh ON sh.ship_id = vr.ship_id
+      WHERE vr.season_id = :seasonId
+      GROUP BY vr.season_id, sh.ship_id, sh.ship_name
+      ORDER BY total_points DESC, sh.ship_name ASC
+      LIMIT 1
+   ) leader ON leader.season_id = base.season_id
+`;
+
+const ACTUAL_BOATS_SQL = `
+   SELECT
+      sh.ship_id AS shipId,
+      sh.ship_name AS name,
+      c.club_name AS club,
+      COALESCE(SUM(vr.point_value), 0) AS points,
+      COALESCE(
+         ROUND(
+            (
+               SUM(
+                  CASE
+                     WHEN vr.race_status = 'FINISHED'
+                      AND vr.finish_position IS NOT NULL
+                      AND vr.finish_position <= 3
+                     THEN 1 ELSE 0
+                  END
+               ) * 100.0
+            ) / NULLIF(COUNT(vr.ranking_id), 0),
+            1
+         ),
+         0.0
+      ) AS top3Rate
+   FROM v_rankings vr
+   JOIN ships sh ON sh.ship_id = vr.ship_id
+   JOIN clubs c ON c.club_id = sh.club_id
+   WHERE vr.season_id = :seasonId
+   GROUP BY sh.ship_id, sh.ship_name, c.club_name
+   ORDER BY points DESC, top3Rate DESC, sh.ship_name ASC
+`;
 
 export class StatService 
 {
@@ -37,30 +92,22 @@ export class StatService
          throw new AppError('Season not found.', 404);
       }
 
-      const summaryRows = await db.query(
-         'CALL sp_get_season_actual_summary(:seasonId)',
-         {
+      const [summaryRows, boatRows] = await Promise.all([
+         db.query(ACTUAL_SUMMARY_SQL, {
             replacements: { seasonId: numericSeasonId },
             type: QueryTypes.SELECT,
-         }
-      );
-
-      const boatRows = await db.query(
-         'CALL sp_get_season_actual_boats(:seasonId)',
-         {
+         }),
+         db.query(ACTUAL_BOATS_SQL, {
             replacements: { seasonId: numericSeasonId },
             type: QueryTypes.SELECT,
-         }
-      );
+         }),
+      ]);
 
-      const normalizedSummary = normalizeProcedureRows(summaryRows, 'stagesCompleted');
-      const summaryRow = normalizedSummary[0] ?? {
+      const summaryRow = summaryRows[0] ?? {
          stagesCompleted: 0,
          topBoat: null,
          avgPoints: 0,
       };
-
-      const boatsList = normalizeProcedureRows(boatRows, 'shipId');
 
       return {
          season,
@@ -69,7 +116,7 @@ export class StatService
             topBoat: summaryRow.topBoat || null,
             avgPoints: Number(summaryRow.avgPoints ?? 0),
          },
-         boats: boatsList.map((row) => ({
+         boats: boatRows.map((row) => ({
             shipId: Number(row.shipId),
             name: row.name,
             club: row.club,
@@ -95,37 +142,36 @@ export class StatService
          attributes: ['stage_id', 'stage_name', 'stage_type', 'scheduled_at'],
       });
 
-      const rows = await db.query(
-         `
-    SELECT
-      sh.ship_id AS shipId,
-      sh.ship_name AS name,
-      c.club_name AS club,
-      COALESCE(SUM(vr.point_value), 0) AS totalPoints,
-      COALESCE(
-        ROUND(
-          (
-            SUM(
-              CASE
-                WHEN vr.race_status = 'FINISHED'
-                 AND vr.finish_position IS NOT NULL
-                 AND vr.finish_position <= 3
-                THEN 1 ELSE 0
-              END
-            ) * 100.0
-          ) / NULLIF(COUNT(vr.ranking_id), 0),
-          1
-        ),
-        0.0
-      ) AS top3Rate
-    FROM ships sh
-    JOIN clubs c ON c.club_id = sh.club_id
-    LEFT JOIN v_rankings vr
-      ON vr.ship_id = sh.ship_id
-     AND vr.season_id = :seasonId
-    GROUP BY sh.ship_id, sh.ship_name, c.club_name
-    ORDER BY totalPoints DESC, top3Rate DESC, sh.ship_name ASC
-    `,
+      const rows = await db.query(`
+      SELECT
+         sh.ship_id AS shipId,
+         sh.ship_name AS name,
+         c.club_name AS club,
+         COALESCE(SUM(vr.point_value), 0) AS totalPoints,
+         COALESCE(
+         ROUND(
+            (
+               SUM(
+               CASE
+                  WHEN vr.race_status = 'FINISHED'
+                  AND vr.finish_position IS NOT NULL
+                  AND vr.finish_position <= 3
+                  THEN 1 ELSE 0
+               END
+               ) * 100.0
+            ) / NULLIF(COUNT(vr.ranking_id), 0),
+            1
+         ),
+         0.0
+         ) AS top3Rate
+      FROM ships sh
+      JOIN clubs c ON c.club_id = sh.club_id
+      LEFT JOIN v_rankings vr
+         ON vr.ship_id = sh.ship_id
+      AND vr.season_id = :seasonId
+      GROUP BY sh.ship_id, sh.ship_name, c.club_name
+      ORDER BY totalPoints DESC, top3Rate DESC, sh.ship_name ASC`
+      ,
          {
             replacements: { seasonId: numericSeasonId },
             type: QueryTypes.SELECT,

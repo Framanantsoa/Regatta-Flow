@@ -94,11 +94,11 @@ export function Button({
 
 
 export function BackButton({ 
-    backLabel = 'Back', to = "/"
+    backLabel = 'Back', to = "/", state
 }) {
     return (
         <div className="mb-4">
-          <Link to={to} className="button is-light is-small">
+          <Link to={to} state={state} className="button is-light is-small">
             <span className="icon is-small">
               <ArrowLeftIcon />
             </span>

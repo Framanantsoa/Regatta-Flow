@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -75,6 +75,13 @@ export function CrewForm() {
   const urlSeasonId = searchParams.get('season_id') || '';
   const isEdit = Boolean(id);
   const navigate = useNavigate();
+
+  const location = useLocation();
+  const rawFrom = location.state?.from;
+  const listFrom =
+    typeof rawFrom === 'string' && rawFrom.startsWith('/crews')
+      ? rawFrom
+      : '/crews';
 
   const {
     crew,
@@ -450,18 +457,22 @@ export function CrewForm() {
     }
 
     const payload = buildPayload();
+    const detailState = listFrom !== '/crews' ? { state: { from: listFrom } } : undefined;
 
     try {
       if (isEdit) {
         const updated = await updateCrew(id, payload);
         const targetId = updated?.club_id || id;
         const targetSeason = updated?.season_id || payload.season_id;
-        navigate(`/crews/${targetId}?season_id=${targetSeason}`);
+        navigate(`/crews/${targetId}?season_id=${targetSeason}`, detailState);
       } else {
         const created = await createCrew(payload);
         const targetId = created?.club_id;
         const targetSeason = created?.season_id || payload.season_id;
-        navigate(targetId ? `/crews/${targetId}?season_id=${targetSeason}` : '/crews');
+        navigate(
+          targetId ? `/crews/${targetId}?season_id=${targetSeason}` : listFrom,
+          detailState
+        );
       }
     } catch {
       // Handled by useCrews error & fieldErrors
@@ -479,6 +490,7 @@ export function CrewForm() {
           <div className="column is-11-tablet is-10-desktop is-9-widescreen">
             <BackButton
               to={backTarget}
+              state={isEdit && listFrom !== '/crews' ? { from: listFrom } : undefined}
               backLabel={isEdit ? 'Back to Crew Details' : 'Back to Crews'}
             />
 

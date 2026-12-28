@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router';
 import { PencilSquareIcon } from '@heroicons/react/24/outline';
 import { BackButton } from '../../components/ui/button';
 import { DetailField } from '../../components/ui/detail-field';
@@ -26,9 +26,16 @@ function formatMoney(value) {
 
 export function CrewDetail() {
   const { id } = useParams();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const seasonId = searchParams.get('season_id');
   const { crew, loading, error, fetchCrewById } = useCrews();
+
+  const rawFrom = location.state?.from;
+  const backTo =
+    typeof rawFrom === 'string' && rawFrom.startsWith('/crews')
+      ? rawFrom
+      : '/crews';
 
   useEffect(() => {
     if (!id) return;
@@ -127,13 +134,15 @@ export function CrewDetail() {
     []
   );
 
+  const editState = backTo !== '/crews' ? { state: { from: backTo } } : undefined;
+
   const effectiveSeasonId = seasonId || crew?.season_id;
   const editQuery = effectiveSeasonId ? `?season_id=${effectiveSeasonId}` : '';
 
   return (
     <section className="section py-5 px-0">
       <div className="container">
-        <BackButton to="/crews" backLabel="Back to Crews" />
+        <BackButton to={backTo} backLabel="Back to Crews" />
 
         {error && <ErrorMessage text={error} />}
 
@@ -155,6 +164,7 @@ export function CrewDetail() {
                 <div className="buttons">
                   <Link
                     to={`/crews/${crew.club_id}/edit${editQuery}`}
+                    state={editState?.state}
                     className="button is-info is-light"
                   >
                     <span className="icon is-small">

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { CheckIcon } from '@heroicons/react/24/outline';
 import { BackButton, Button } from '../../components/ui/button';
 import { useStages } from '../../hooks/use-stages';
@@ -33,6 +33,17 @@ export function StageForm() {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const rawFrom = location.state?.from;
+  const listFrom =
+    typeof rawFrom === 'string' && rawFrom.startsWith('/stages')
+      ? rawFrom
+      : '/stages';
+
+  const backTarget = isEdit ? `/stages/${id}` : '/stages';
+  const navState =
+    isEdit && listFrom !== '/stages' ? { from: listFrom } : undefined;
 
   const {
     stage,
@@ -94,13 +105,16 @@ export function StageForm() {
       season_id: Number(form.season_id),
     };
 
+    const detailState =
+      listFrom !== '/stages' ? { state: { from: listFrom } } : undefined;
+
     try {
       if (isEdit) {
         await updateStage(id, payload);
-        navigate(`/stages/${id}`);
+        navigate(`/stages/${id}`, detailState);
       } else {
         const created = await createStage(payload);
-        navigate(`/stages/${created.stage_id}`);
+        navigate(`/stages/${created.stage_id}`, detailState);
       }
     } catch { }
   };
@@ -120,7 +134,11 @@ export function StageForm() {
       <div className="container">
         <div className="columns is-centered">
           <div className="column is-11-tablet is-10-desktop is-9-widescreen">
-            <BackButton to="/stages" backLabel='Back to Stages' />
+            <BackButton
+              to={backTarget}
+              state={navState}
+              backLabel={isEdit ? 'Back to Stage Details' : 'Back to Stages'}
+            />
 
             <div className="mb-5">
               <span className="tag is-info is-light is-rounded has-text-weight-semibold mb-2">
@@ -234,7 +252,9 @@ export function StageForm() {
 
               <div className="field is-grouped is-justify-content-flex-end mt-5">
                 <div className="control">
-                  <Link to="/stages" className="button is-light">Cancel</Link>
+                  <Link to={backTarget} state={navState} className="button is-light">
+                    Cancel
+                  </Link>
                 </div>
                 <div className="control">
                   <Button

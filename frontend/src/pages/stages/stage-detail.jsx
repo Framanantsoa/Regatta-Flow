@@ -8,7 +8,7 @@ import { DetailField } from '../../components/ui/detail-field';
 import { useStages } from '../../hooks/use-stages';
 import { formatShortDatetimeEnGB } from '../../utils/stageDate';
 import { BackButton, Button } from '../../components/ui/button';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams, useLocation } from 'react-router';
 import { ErrorMessage } from '../../components/ui/error';
 import { DetailHeader } from '../../components/ui/detail-header';
 import { DetailSubtitle } from '../../components/ui/detail-subtitle';
@@ -35,6 +35,16 @@ function getStandingRowClass(row, stageType) {
 export function StageDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const rawFrom = location.state?.from;
+  const backTo =
+    typeof rawFrom === 'string' && rawFrom.startsWith('/stages')
+      ? rawFrom
+      : '/stages';
+
+  const editState = backTo !== '/stages' ? { state: { from: backTo } } : undefined;
+
   const {
     stage,
     standings,
@@ -60,7 +70,7 @@ export function StageDetail() {
     try {
       await deleteStage(id);
       setIsDeleteModalOpen(false);
-      navigate('/stages');
+      navigate(backTo, { replace: true });
     } catch {
       setIsDeleteModalOpen(false);
     }
@@ -131,7 +141,7 @@ export function StageDetail() {
   return (
     <section className="section py-5 px-0">
       <div className="container">
-        <BackButton to="/stages" backLabel="Back to Stages" />
+        <BackButton to={backTo} backLabel="Back to Stages" />
 
         {error && <ErrorMessage text={error} />}
 
@@ -154,6 +164,7 @@ export function StageDetail() {
                   <div className="buttons">
                     <Link
                       to={`/stages/${stage.stage_id}/edit`}
+                      state={editState?.state}
                       className="button is-info is-light"
                     >
                       <span className="icon is-small">

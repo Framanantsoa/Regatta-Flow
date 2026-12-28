@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useCallback, useEffect, useMemo } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { EyeIcon, PlusIcon } from '@heroicons/react/24/outline';
 import { Button } from '../../components/ui/button';
 import { Pagination } from '../../components/ui/pagination';
@@ -19,16 +19,43 @@ const STAGE_TYPE_BADGE = {
 
 export function StageList() {
   const navigate = useNavigate();
-  const [search, setSearch] = useState('');
-  const [seasonId, setSeasonId] = useState('');
-  const [stageType, setStageType] = useState('');
-  const [startingPort, setStartingPort] = useState('');
-  const [finishingPort, setFinishingPort] = useState('');
-  const [page, setPage] = useState(1);
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const search = searchParams.get('search') ?? '';
+  const seasonId = searchParams.get('season_id') ?? '';
+  const stageType = searchParams.get('stage_type') ?? '';
+  const startingPort = searchParams.get('starting_port') ?? '';
+  const finishingPort = searchParams.get('finishing_port') ?? '';
+  const page = Math.max(1, Number(searchParams.get('page') || 1));
 
   const { stages, meta, loading, error, fetchStages } = useStages();
   const { seasons } = useSeasons({ limit: 100, sortBy: 'start_date', sortOrder: 'DESC' });
   const { ports } = usePorts();
+
+  const updateParams = useCallback(
+    (patch, { resetPage = false } = {}) => {
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+
+        Object.entries(patch).forEach(([key, value]) => {
+          const trimmed = value == null ? '' : String(value).trim();
+          if (trimmed) {
+            next.set(key, trimmed);
+          } else {
+            next.delete(key);
+          }
+        });
+
+        if (resetPage) {
+          next.delete('page');
+        }
+
+        return next;
+      });
+    },
+    [setSearchParams]
+  );
 
   const queryParams = useMemo(() => {
     const params = {
@@ -50,84 +77,96 @@ export function StageList() {
   }, [fetchStages, queryParams]);
 
   const handleResetFilters = () => {
-    setSearch('');
-    setSeasonId('');
-    setStageType('');
-    setStartingPort('');
-    setFinishingPort('');
-    setPage(1);
+    setSearchParams({});
   };
 
-  const columns = useMemo(() => [
-    {
-      key: 'stage_id', label: '#', width: '4.5rem',
-      render: (row) => (
-        <span className="has-text-weight-semibold has-text-dark">{row.stage_id}</span>
-      ),
-    },
-    {
-      key: 'stage_name', label: 'Name',
-      render: (row) => (
-        <span className="has-text-weight-semibold has-text-link-dark">
-          {row.stage_name}
-        </span>
-      ),
-    },
-    {
-      key: 'stage_type', label: 'Type', width: '8.5rem',
-      render: (row) => (
-        <span className={`tag is-light has-text-weight-semibold ${STAGE_TYPE_BADGE[row.stage_type] || 'is-info'}`}>
-          {row.stage_type}
-        </span>
-      ),
-    },
-    {
-      key: 'season_name', label: 'Season',
-      render: (row) => row.season_name || `Season #${row.season_id}`,
-    },
-    {
-      key: 'route', label: 'Course',
-      render: (row) => (
-        <span>
-          {row.starting_port} → {row.finishing_port}
-        </span>
-      ),
-    },
-    {
-      key: 'distance', label: 'Distance',
-      render: (row) => (
-        <span>
-          {row.distance_nm ? `${row.distance_nm} NM` : '—'}
-        </span>
-      ),
-    },
-    {
-      key: 'scheduled_at', label: 'Scheduled',
-      render: (row) => formatShortDatetimeEnGB(row.scheduled_at),
-    },
-    {
-      key: 'actions', label: 'Actions', align: 'right', width: '8.5rem',
-      render: (row) => (
-        <Button
-          variant="secondary"
-          size="is-small"
-          icon={EyeIcon}
-          onClick={() => navigate(`/stages/${row.stage_id}`)}
-        >
-          View
-        </Button>
-      ),
-    },
-  ], [navigate]);
+  const columns = useMemo(
+    () => [
+      {
+        key: 'stage_id',
+        label: '#',
+        width: '4.5rem',
+        render: (row) => (
+          <span className="has-text-weight-semibold has-text-dark">{row.stage_id}</span>
+        ),
+      },
+      {
+        key: 'stage_name',
+        label: 'Name',
+        render: (row) => (
+          <span className="has-text-weight-semibold has-text-link-dark">
+            {row.stage_name}
+          </span>
+        ),
+      },
+      {
+        key: 'stage_type',
+        label: 'Type',
+        width: '8.5rem',
+        render: (row) => (
+          <span
+            className={`tag is-light has-text-weight-semibold ${STAGE_TYPE_BADGE[row.stage_type] || 'is-info'}`}
+          >
+            {row.stage_type}
+          </span>
+        ),
+      },
+      {
+        key: 'season_name',
+        label: 'Season',
+        render: (row) => row.season_name || `Season #${row.season_id}`,
+      },
+      {
+        key: 'route',
+        label: 'Course',
+        render: (row) => (
+          <span>
+            {row.starting_port} → {row.finishing_port}
+          </span>
+        ),
+      },
+      {
+        key: 'distance',
+        label: 'Distance',
+        render: (row) => <span>{row.distance_nm ? `${row.distance_nm} NM` : '—'}</span>,
+      },
+      {
+        key: 'scheduled_at',
+        label: 'Scheduled',
+        render: (row) => formatShortDatetimeEnGB(row.scheduled_at),
+      },
+      {
+        key: 'actions',
+        label: 'Actions',
+        align: 'right',
+        width: '8.5rem',
+        render: (row) => (
+          <Button
+            variant="secondary"
+            size="is-small"
+            icon={EyeIcon}
+            onClick={() =>
+              navigate(`/stages/${row.stage_id}`, {
+                state: { from: `${location.pathname}${location.search}` },
+              })
+            }
+          >
+            View
+          </Button>
+        ),
+      },
+    ],
+    [navigate, location.pathname, location.search]
+  );
 
   return (
     <section className="section py-5 px-0">
-      <div className="container"> 
+      <div className="container">
         <div className="level mb-5">
           <TabTitle
-            badgeText='Race Schedule'
-            title='Stages' 
-            subtitle='Heats, semifinals, and finals across active and upcoming regatta seasons.'
+            badgeText="Race Schedule"
+            title="Stages"
+            subtitle="Heats, semifinals, and finals across active and upcoming regatta seasons."
           />
 
           <div className="level-right">
@@ -149,10 +188,7 @@ export function StageList() {
                 className="input is-small"
                 placeholder="Stage name..."
                 value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
-                }}
+                onChange={(e) => updateParams({ search: e.target.value }, { resetPage: true })}
               />
             </div>
 
@@ -161,10 +197,7 @@ export function StageList() {
               <div className="select is-small is-fullwidth">
                 <select
                   value={seasonId}
-                  onChange={(e) => {
-                    setSeasonId(e.target.value);
-                    setPage(1);
-                  }}
+                  onChange={(e) => updateParams({ season_id: e.target.value }, { resetPage: true })}
                 >
                   <option value="">All Seasons</option>
                   {seasons.map((s) => (
@@ -181,10 +214,7 @@ export function StageList() {
               <div className="select is-small is-fullwidth">
                 <select
                   value={stageType}
-                  onChange={(e) => {
-                    setStageType(e.target.value);
-                    setPage(1);
-                  }}
+                  onChange={(e) => updateParams({ stage_type: e.target.value }, { resetPage: true })}
                 >
                   <option value="">All Types</option>
                   <option value="HEAT">HEAT</option>
@@ -193,8 +223,46 @@ export function StageList() {
                 </select>
               </div>
             </div>
-            
-            <div className="column is-6">
+
+            <div className="column is-2">
+              <label className="label is-small has-text-link-dark">Departure</label>
+              <div className="select is-small is-fullwidth">
+                <select
+                  value={startingPort}
+                  onChange={(e) =>
+                    updateParams({ starting_port: e.target.value }, { resetPage: true })
+                  }
+                >
+                  <option value="">All Ports</option>
+                  {ports.map((p) => (
+                    <option key={p.port_id ?? p.id} value={p.port_id ?? p.id}>
+                      {p.port_name ?? p.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="column is-3">
+              <label className="label is-small has-text-link-dark">Arrival</label>
+              <div className="select is-small is-fullwidth">
+                <select
+                  value={finishingPort}
+                  onChange={(e) =>
+                    updateParams({ finishing_port: e.target.value }, { resetPage: true })
+                  }
+                >
+                  <option value="">All Ports</option>
+                  {ports.map((p) => (
+                    <option key={p.port_id ?? p.id} value={p.port_id ?? p.id}>
+                      {p.port_name ?? p.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="column is-12">
               <div className="field is-grouped">
                 <div className="control">
                   <Button
@@ -226,7 +294,7 @@ export function StageList() {
             page={meta?.page ?? page}
             totalPages={meta?.totalPages ?? 1}
             count={meta?.count ?? stages.length}
-            onPageChange={(nextPage) => setPage(nextPage)}
+            onPageChange={(nextPage) => updateParams({ page: nextPage > 1 ? nextPage : '' })}
           />
         </div>
       </div>

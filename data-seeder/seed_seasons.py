@@ -1,5 +1,9 @@
 import os
+from pathlib import Path
+from dotenv import load_dotenv
 import requests
+
+load_dotenv(dotenv_path=Path(__file__).resolve().parent / ".env", override=True)
 
 BASE_URL = os.getenv("API_URL", "http://localhost:3000/api")
 ENDPOINT = f"{BASE_URL.rstrip('/')}/seasons"
@@ -8,8 +12,8 @@ SEASONS = [
    {
       "season_name": "2026 Championship Season",
       "season_year": 2026,
-      "start_date": "2026-12-23",
-      "end_date": "2027-01-05",
+      "start_date": "2026-12-28",
+      "end_date": "2027-01-09",
    },
    {
       "season_name": "2027 Spring Regatta",

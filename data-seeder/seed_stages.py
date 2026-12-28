@@ -2,12 +2,16 @@ import os
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 import requests
-
 from seed_seasons import _extract_season_id, create_seasons
+from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv(dotenv_path=Path(__file__).resolve().parent / ".env", override=True)
 
 BASE_URL = os.getenv("API_URL", "http://localhost:3000/api")
 SEASONS_ENDPOINT = f"{BASE_URL.rstrip('/')}/seasons"
 STAGES_ENDPOINT = f"{BASE_URL.rstrip('/')}/stages"
+
 TIMEZONE_OFFSET = os.getenv("TIMEZONE_OFFSET", "+03:00")
 TZ = ZoneInfo("Indian/Antananarivo")
 

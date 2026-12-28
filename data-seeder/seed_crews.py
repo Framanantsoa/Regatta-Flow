@@ -2,9 +2,14 @@ import os
 import random
 from datetime import date, timedelta
 import requests
+from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv(dotenv_path=Path(__file__).resolve().parent / ".env", override=True)
 
 BASE_URL = os.getenv("API_URL", "http://localhost:3000/api")
 ENDPOINT = f"{BASE_URL.rstrip('/')}/crews"
+
 SEASON_ID = int(os.getenv("SEASON_ID", "1"))
 TOTAL_CREWS = 16
 
